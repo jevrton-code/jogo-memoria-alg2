@@ -56,6 +56,10 @@ int printMenu() {
     return option;
 }
 
+void gameLoop(GameState* gameState) {
+
+}
+
 GameConfig getConfigs() {
     GameConfig config;
 
@@ -137,6 +141,8 @@ void startNewGame() {
     GameConfig newGameConfig = getConfigs();
     GameManager newGameManager = generateNewGame(&newGameConfig);
     GameState gameState = {newGameConfig, newGameManager, 0, 3};
+
+    gameLoop(&gameState);
 }
 
 void loadGame() {

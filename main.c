@@ -19,11 +19,10 @@
 // 1. VALORES FIXOS DO JOGO E REGISTROS
 char arquivoSave[] = "jogo_da_memoria.bin";
 int assinaturaSave = 1296387407;
-int versaoSave = 1;
+int versaoSave = 2;
 
 int pontosPorAcerto = 10;
 int pontosPorErro = 2;
-int vidasIniciais = 10;
 
 int cartaOculta = 0;
 int cartaVirada = 1;
@@ -37,7 +36,6 @@ typedef struct {
     int totalCartas;
     int linhas;
     int colunas;
-    int modoVidas;
 } Configuracao;
 
 typedef struct {
@@ -45,7 +43,6 @@ typedef struct {
     int **cartas;
     int **estado;
     int pontos;
-    int vidas;
     int paresEncontrados;
     int vinculadoAoSave;
 } Jogo;
@@ -196,12 +193,6 @@ Configuracao lerConfiguracao(void) {
     config.totalCartas = 16 + (2 * opcao); /* 1 -> 18, 2 -> 20, 3 -> 22 */
     definirLayout(&config);
 
-    printf("\nAtivar modo vidas? Voce comeca com %d vidas, perde uma a cada\n", vidasIniciais);
-    printf("erro e o jogo termina se elas acabarem.\n");
-    printf("  1 - Sim\n");
-    printf("  2 - Nao\n\n");
-    config.modoVidas = (lerInteiro("Escolha uma opcao: ", 1, 2) == 1);
-
     return config;
 }
 
@@ -218,7 +209,6 @@ Configuracao lerConfiguracao(void) {
 int criarNovoJogo(Jogo *jogo, Configuracao config) {
     zerarJogo(jogo);
     jogo->config = config;
-    if (config.modoVidas) jogo->vidas = vidasIniciais;
 
     /* calloc zera as matrizes, então todas as cartas começam ocultas (0). */
     if (!alocarJogo(jogo)) return 0;
@@ -242,9 +232,7 @@ int criarNovoJogo(Jogo *jogo, Configuracao config) {
 }
 
 int jogoTerminou(Jogo *jogo) {
-    int venceu = jogo->paresEncontrados == jogo->config.totalCartas / 2;
-    int perdeu = jogo->config.modoVidas && jogo->vidas <= 0;
-    return venceu || perdeu;
+    return jogo->paresEncontrados == jogo->config.totalCartas / 2;
 }
 
 // 5. SALVAR E CARREGAR (ARQUIVO BINÁRIO)
@@ -264,8 +252,7 @@ int salvarJogo(Jogo *jogo) {
     int ok = fwrite(&assinaturaSave, sizeof(int), 1, arquivo) == 1 &&
              fwrite(&versaoSave, sizeof(int), 1, arquivo) == 1 &&
              fwrite(&jogo->config, sizeof(Configuracao), 1, arquivo) == 1 &&
-             fwrite(&jogo->pontos, sizeof(int), 1, arquivo) == 1 &&
-             fwrite(&jogo->vidas, sizeof(int), 1, arquivo) == 1;
+             fwrite(&jogo->pontos, sizeof(int), 1, arquivo) == 1;
 
     for (int i = 0; ok && i < jogo->config.linhas; i++) {
         ok = fwrite(jogo->cartas[i], sizeof(int), colunas, arquivo) == colunas;
@@ -288,9 +275,6 @@ int validarJogoCarregado(Jogo *jogo) {
     Configuracao *config = &jogo->config;
     int pares = config->totalCartas / 2;
     int totalEncontradas = 0;
-
-    if (config->modoVidas != 0 && config->modoVidas != 1) return 0;
-    if (config->modoVidas && (jogo->vidas < 1 || jogo->vidas > vidasIniciais)) return 0;
 
     for (int i = 0; i < config->linhas; i++) {
         for (int j = 0; j < config->colunas; j++) {
@@ -335,8 +319,7 @@ int carregarJogo(Jogo *jogo) {
              assinatura == assinaturaSave &&
              versao == versaoSave &&
              fread(&jogo->config, sizeof(Configuracao), 1, arquivo) == 1 &&
-             fread(&jogo->pontos, sizeof(int), 1, arquivo) == 1 &&
-             fread(&jogo->vidas, sizeof(int), 1, arquivo) == 1;
+             fread(&jogo->pontos, sizeof(int), 1, arquivo) == 1;
 
     if (ok) {
         Configuracao esperada = {0};
@@ -383,7 +366,6 @@ void exibirTabuleiro(Jogo *jogo) {
     Configuracao *config = &jogo->config;
 
     printf("\n  Pontos: %d", jogo->pontos);
-    if (config->modoVidas) printf("   |   Vidas: %d", jogo->vidas);
     printf("   |   Pares: %d/%d\n\n", jogo->paresEncontrados, config->totalCartas / 2);
 
     printf("      ");
@@ -463,7 +445,6 @@ void jogarTurno(Jogo *jogo) {
         jogo->paresEncontrados++;
     } else {
         jogo->pontos -= pontosPorErro;
-        if (jogo->config.modoVidas) jogo->vidas--;
     }
 
     /* Mostra as duas cartas viradas antes de remover/esconder. */
@@ -472,9 +453,7 @@ void jogarTurno(Jogo *jogo) {
     if (acertou) {
         printf("\nAcertou! +%d pontos.\n", pontosPorAcerto);
     } else {
-        printf("\nErrou! -%d pontos.", pontosPorErro);
-        if (jogo->config.modoVidas) printf(" -1 vida.");
-        printf("\n");
+        printf("\nErrou! -%d pontos.\n", pontosPorErro);
     }
     pausar();
 
@@ -509,11 +488,7 @@ int telaFinal(Jogo *jogo) {
 
     limparTela();
     exibirTabuleiro(jogo);
-    if (jogo->paresEncontrados == jogo->config.totalCartas / 2) {
-        printf("\nParabens! Voce encontrou todos os pares!\n");
-    } else {
-        printf("\nSuas vidas acabaram. Fim de jogo!\n");
-    }
+    printf("\nParabens! Voce encontrou todos os pares!\n");
     printf("Pontuacao final: %d\n\n", jogo->pontos);
 
     printf("  1 - Jogar novamente\n");

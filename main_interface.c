@@ -24,9 +24,9 @@
 
 #define TELA_MENU_INICIAL 0
 #define TELA_ESCOLHER_QTD_DE_CARTAS 1
-#define TELA_JOGANDO_ESCOLHA_1 2      // Aguardando clique na 1ª carta
-#define TELA_JOGANDO_ESCOLHA_2 3      // Aguardando clique na 2ª carta
-#define TELA_MOSTRANDO_PAR 4          // Pausa visual (ex: 1.0 segundo) antes de virar/esconder
+#define TELA_JOGANDO_ESCOLHA_1 2 // Aguardando clique na 1ª carta
+#define TELA_JOGANDO_ESCOLHA_2 3 // Aguardando clique na 2ª carta
+#define TELA_MOSTRANDO_PAR 4     // Pausa visual (ex: 1.0 segundo) antes de virar/esconder
 #define TELA_FIM_DE_JOGO 5
 
 /* structs */
@@ -53,7 +53,7 @@ typedef struct
     int pontos;
     int paresEncontrados;
     int vinculadoAoSave;
-    
+
 } Jogo;
 
 // variaveis globais
@@ -82,6 +82,7 @@ int fimJogarNovamente = 2;
 int tela = TELA_MENU_INICIAL;
 Jogo jogo = {0};
 bool rodando = true;
+ALLEGRO_BITMAP *cartas[22];
 
 // 2. UTILIDADES DE TELA E ENTRADA SEGURA
 void limparTela()
@@ -727,7 +728,8 @@ static bool inicializar(bool ok, const char *descricao)
     return true;
 }
 
-bool clicouNoBotao(ALLEGRO_MOUSE_STATE mouse, float x1, float y1, float x2, float y2){
+bool clicouNoBotao(ALLEGRO_MOUSE_STATE mouse, float x1, float y1, float x2, float y2)
+{
     return mouseStateAnterior == 1 && mouse.buttons == 0 && mouse.x >= x1 && mouse.x <= x2 && mouse.y >= y1 && mouse.y <= y2;
 }
 
@@ -752,19 +754,22 @@ void logicaTelaInicial(GameState *gameState)
     al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
                  LARGURA_TELA / 2, y + 10,
                  ALLEGRO_ALIGN_CENTRE, "Novo Jogo");
-    if(clicouNoBotao(mouse, x1, y, x2, y + altura_botao)){
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
         tela = TELA_ESCOLHER_QTD_DE_CARTAS;
         return;
     }
 
     y += altura_botao + 10;
 
-    if(existeJogoSalvo()){
+    if (existeJogoSalvo())
+    {
         al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
         al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-        LARGURA_TELA / 2, y + 10,
-        ALLEGRO_ALIGN_CENTRE, "Carregar Jogo");
-        if(clicouNoBotao(mouse, x1, y, x2, y + altura_botao)){
+                     LARGURA_TELA / 2, y + 10,
+                     ALLEGRO_ALIGN_CENTRE, "Carregar Jogo");
+        if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+        {
             carregarJogo(&jogo);
             tela = TELA_JOGANDO_ESCOLHA_1;
             return;
@@ -777,15 +782,134 @@ void logicaTelaInicial(GameState *gameState)
     al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
                  LARGURA_TELA / 2, y + 10,
                  ALLEGRO_ALIGN_CENTRE, "Sair");
-    if(clicouNoBotao(mouse, x1, y, x2, y + altura_botao)){
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
         rodando = 0;
         return;
     }
 }
 
+void qtd_Cartas(GameState *gameState)
+{
+    ALLEGRO_MOUSE_STATE mouse;
+    al_get_mouse_state(&mouse);
 
+    al_draw_text(gameState->fonte, al_map_rgb(255, 255, 255),
+                 LARGURA_TELA / 2, 100,
+                 ALLEGRO_ALIGN_CENTRE, "Escolha a Quantidade de Cartas");
+
+    int largura_botao = 200;
+    int altura_botao = 50;
+
+    int x1 = LARGURA_TELA / 2 - largura_botao / 2;
+    int x2 = x1 + largura_botao;
+
+    int y = 200;
+
+    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
+    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
+                 LARGURA_TELA / 2, y + 10,
+                 ALLEGRO_ALIGN_CENTRE, "18 cartas");
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
+        Configuracao conf;
+        conf.totalCartas = 18;
+        definirLayout(&conf);
+        criarNovoJogo(&jogo, conf);
+        tela = TELA_JOGANDO_ESCOLHA_1;
+        return;
+    }
+
+    y += altura_botao + 10;
+
+    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
+    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
+                 LARGURA_TELA / 2, y + 10,
+                 ALLEGRO_ALIGN_CENTRE, "20 cartas");
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
+        Configuracao conf;
+        conf.totalCartas = 20;
+        definirLayout(&conf);
+        criarNovoJogo(&jogo, conf);
+        tela = TELA_JOGANDO_ESCOLHA_1;
+        return;
+    }
+
+    y += altura_botao + 10;
+
+    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
+    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
+                 LARGURA_TELA / 2, y + 10,
+                 ALLEGRO_ALIGN_CENTRE, "22 cartas");
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
+        Configuracao conf;
+        conf.totalCartas = 22;
+        definirLayout(&conf);
+        criarNovoJogo(&jogo, conf);
+        tela = TELA_JOGANDO_ESCOLHA_1;
+        return;
+    }
+
+    y += altura_botao + 10;
+
+    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
+    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
+                 LARGURA_TELA / 2, y + 10,
+                 ALLEGRO_ALIGN_CENTRE, "Sair");
+    if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
+    {
+        rodando = 0;
+        return;
+    }
+}
+
+void tela_Jogo(GameState *gameState)
+{
+    ALLEGRO_MOUSE_STATE mouse;
+    al_get_mouse_state(&mouse);
+
+    int altura_carta = 112;
+    int largura_carta = 65;
+    int x = 0, y = 0;
+
+    int largura_total = (jogo.config.colunas * (largura_carta + 5)) - 5;
+    x = LARGURA_TELA / 2 - largura_total / 2;
+
+    int altura_total = (jogo.config.linhas * (altura_carta + 5)) - 5;
+    y = ALTURA_TELA / 2 - altura_total / 2;
+
+    for (int i = 0; i < jogo.config.linhas; i++)
+    {
+        for (int j = 0; j < jogo.config.colunas; j++)
+        {
+
+            int estado = jogo.estado[i][j];
+            if (estado == cartaVirada)
+            {
+                int numero = jogo.cartas[i][j];
+                al_draw_scaled_bitmap(cartas[numero], 0, 0, 1664, 2880, x, y, largura_carta, altura_carta, 0);
+            }
+            else if (estado != cartaEncontrada)
+            {
+                al_draw_filled_rounded_rectangle(x, y, x + largura_carta, y + altura_carta, 10, 10, al_map_rgb(82, 0, 112));
+                if (clicouNoBotao(mouse, x, y, x + largura_carta, y + altura_carta))
+                {
+                    jogo.estado[i][j] = cartaVirada;
+                }
+            }
+
+            x += largura_carta + 5;
+        }
+        x = LARGURA_TELA / 2 - largura_total / 2;
+
+        y += altura_carta + 5;
+    }
+}
 
 void gameloop(GameState *gameState)
+
 {
     bool redesenhar = true;
     ALLEGRO_EVENT evento;
@@ -825,12 +949,23 @@ void gameloop(GameState *gameState)
 
             al_clear_to_color(al_map_rgb(0, 0, 0));
 
-            //desenha a tela inicial, e processa os botoes selecionados
-            switch(tela) {
-                case TELA_MENU_INICIAL:
-                    logicaTelaInicial(gameState);
-                    break;
-                default: break;
+            // desenha a tela inicial, e processa os botoes selecionados
+            switch (tela)
+            {
+            case TELA_MENU_INICIAL:
+                logicaTelaInicial(gameState);
+                break;
+
+            case TELA_ESCOLHER_QTD_DE_CARTAS:
+                qtd_Cartas(gameState);
+                break;
+
+            case TELA_JOGANDO_ESCOLHA_1:
+                tela_Jogo(gameState);
+                break;
+
+            default:
+                break;
             }
 
             al_flip_display();
@@ -838,13 +973,13 @@ void gameloop(GameState *gameState)
             ALLEGRO_MOUSE_STATE mouse;
             al_get_mouse_state(&mouse);
             mouseStateAnterior = mouse.buttons;
-
         }
     }
 }
 
 int main(void)
 {
+
     if (!inicializar(al_init(), "allegro"))
         return 1;
     if (!inicializar(al_install_keyboard(), "teclado"))
@@ -905,6 +1040,29 @@ int main(void)
         return 1;
     }
 
+    cartas[0] = al_load_bitmap("Tarot Cats/0. The Fool.png");
+    cartas[1] = al_load_bitmap("Tarot Cats/1. The Magician.png");
+    cartas[2] = al_load_bitmap("Tarot Cats/2. The Priestess.png");
+    cartas[3] = al_load_bitmap("Tarot Cats/3. The Empress.png");
+    cartas[4] = al_load_bitmap("Tarot Cats/4. The Emperor.png");
+    cartas[5] = al_load_bitmap("Tarot Cats/5. The Hierophant.png");
+    cartas[6] = al_load_bitmap("Tarot Cats/6. The Lovers.png");
+    cartas[7] = al_load_bitmap("Tarot Cats/7. The Chariot.png");
+    cartas[8] = al_load_bitmap("Tarot Cats/8. Justice.png");
+    cartas[9] = al_load_bitmap("Tarot Cats/9. The Hermit.png");
+    cartas[10] = al_load_bitmap("Tarot Cats/10. Wheel of Fortune.png");
+    cartas[11] = al_load_bitmap("Tarot Cats/11. Strength.png");
+    cartas[12] = al_load_bitmap("Tarot Cats/12. The Hanged Man.png");
+    cartas[13] = al_load_bitmap("Tarot Cats/13. Death.png");
+    cartas[14] = al_load_bitmap("Tarot Cats/14. Temperance.png");
+    cartas[15] = al_load_bitmap("Tarot Cats/15. The Devil.png");
+    cartas[16] = al_load_bitmap("Tarot Cats/16. The Star.png");
+    cartas[17] = al_load_bitmap("Tarot Cats/17. The Tower.png");
+    cartas[18] = al_load_bitmap("Tarot Cats/18. The Moon.png");
+    cartas[19] = al_load_bitmap("Tarot Cats/19. The Sun.png");
+    cartas[20] = al_load_bitmap("Tarot Cats/20. Judgement.png");
+    cartas[21] = al_load_bitmap("Tarot Cats/21. The World.png");
+
     al_register_event_source(fila, al_get_display_event_source(display));
     al_register_event_source(fila, al_get_timer_event_source(timer));
     al_register_event_source(fila, al_get_keyboard_event_source());
@@ -919,6 +1077,10 @@ int main(void)
     al_destroy_event_queue(fila);
     al_destroy_timer(timer);
     al_destroy_display(display);
+    for (int i = 0; i < 22; i++)
+    {
+        al_destroy_bitmap(cartas[i]);
+    }
     al_uninstall_audio();
 
     return 0;

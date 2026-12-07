@@ -84,7 +84,6 @@ Jogo jogo = {0};
 bool rodando = true;
 ALLEGRO_BITMAP *cartas[22];
 
-
 // 3. MATRIZES DINÂMICAS
 void liberarMatriz(int **matriz, int linhas)
 {
@@ -370,12 +369,13 @@ static bool inicializar(bool ok, const char *descricao)
     return true;
 }
 
-void desenharBotao(ALLEGRO_FONT *fonte, float x, float y, float w, float h, const char *texto) {
+void desenharBotao(ALLEGRO_FONT *fonte, float x, float y, float w, float h, const char *texto)
+{
     al_draw_filled_rounded_rectangle(x, y, x + w, y + h, 10, 10, al_map_rgb(82, 0, 112));
     al_draw_rounded_rectangle(x, y, x + w, y + h, 10, 10, al_map_rgb(160, 60, 200), 2);
     al_draw_text(fonte, al_map_rgb(255, 255, 255),
-        x + w / 2.0f, y + 10,
-        ALLEGRO_ALIGN_CENTRE, texto);
+                 x + w / 2.0f, y + 10,
+                 ALLEGRO_ALIGN_CENTRE, texto);
 }
 
 bool clicouNoBotao(ALLEGRO_MOUSE_STATE mouse, float x1, float y1, float x2, float y2)
@@ -400,7 +400,7 @@ void logicaTelaInicial(GameState *gameState)
 
     int y = 200;
 
-    desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Novo Jogo" );
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "Novo Jogo");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         tela = TELA_ESCOLHER_QTD_DE_CARTAS;
@@ -411,7 +411,7 @@ void logicaTelaInicial(GameState *gameState)
 
     if (existeJogoSalvo())
     {
-        desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Carregar Jogo" );
+        desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "Carregar Jogo");
         if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
         {
             carregarJogo(&jogo);
@@ -422,7 +422,7 @@ void logicaTelaInicial(GameState *gameState)
 
     y += altura_botao + 10;
 
-    desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Sair" );
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "Sair");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         rodando = 0;
@@ -459,7 +459,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "20 cartas");
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "20 cartas");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         Configuracao conf;
@@ -472,7 +472,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "22 cartas");
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "22 cartas");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         Configuracao conf;
@@ -485,7 +485,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "Sair");
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "Sair");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         rodando = 0;

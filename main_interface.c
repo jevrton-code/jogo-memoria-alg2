@@ -84,103 +84,6 @@ Jogo jogo = {0};
 bool rodando = true;
 ALLEGRO_BITMAP *cartas[22];
 
-// 2. UTILIDADES DE TELA E ENTRADA SEGURA
-void limparTela()
-{
-    system("cls");
-}
-
-int lerLinha(char buffer[], int tamanho)
-{
-    fflush(stdout);
-    if (fgets(buffer, tamanho, stdin) == NULL)
-    {
-        printf("\nEntrada encerrada. Saindo do jogo.\n");
-        exit(0);
-    }
-
-    for (int i = 0; buffer[i] != '\0'; i++)
-    {
-        if (buffer[i] == '\n')
-        {
-            buffer[i] = '\0';
-            return 1;
-        }
-    }
-
-    int c = getchar();
-    while (c != '\n' && c != EOF)
-    {
-        c = getchar();
-    }
-    return 0;
-}
-
-int ehEspaco(char c)
-{
-    return c == ' ' || c == '\t' || c == '\r';
-}
-
-int ehDigito(char c)
-{
-    return c >= '0' && c <= '9';
-}
-
-int extrairNumeros(char texto[], int valores[], int maximo)
-{
-    int quantidade = 0;
-    int i = 0;
-
-    while (1)
-    {
-        while (ehEspaco(texto[i]))
-            i++; // pula espaços
-        if (texto[i] == '\0')
-            return quantidade; // acabou o texto
-        if (!ehDigito(texto[i]))
-            return -1; // não é número
-        if (quantidade == maximo)
-            return -1; // números demais
-
-        int valor = 0;
-        int digitos = 0;
-        while (ehDigito(texto[i]))
-        {
-            digitos++;
-            if (digitos > 6)
-                return -1;
-            valor = valor * 10 + (texto[i] - '0');
-            i++;
-        }
-        valores[quantidade] = valor;
-        quantidade++;
-    }
-}
-
-int lerInteiro(char mensagem[], int minimo, int maximo)
-{
-    char buffer[64];
-    int valor;
-
-    while (1)
-    {
-        printf("%s", mensagem);
-        if (lerLinha(buffer, (int)sizeof(buffer)) &&
-            extrairNumeros(buffer, &valor, 1) == 1 &&
-            valor >= minimo && valor <= maximo)
-        {
-            return valor;
-        }
-        printf("Entrada invalida. Digite um numero entre %d e %d.\n", minimo, maximo);
-    }
-}
-
-void pausar(void)
-{
-    char buffer[64];
-    printf("\nPressione ENTER para continuar...");
-    lerLinha(buffer, (int)sizeof(buffer));
-}
 
 // 3. MATRIZES DINÂMICAS
 void liberarMatriz(int **matriz, int linhas)
@@ -258,22 +161,6 @@ int definirLayout(Configuracao *config)
     default:
         return 0;
     }
-}
-
-Configuracao lerConfiguracao(void)
-{
-    Configuracao config = {0};
-
-    limparTela();
-    printf("Quantidade de cartas do jogo:\n");
-    printf("  1 - 18 cartas (3 x 6)\n");
-    printf("  2 - 20 cartas (4 x 5)\n");
-    printf("  3 - 22 cartas (2 x 11)\n\n");
-    int opcao = lerInteiro("Escolha uma opcao: ", 1, 3);
-    config.totalCartas = 16 + (2 * opcao); /* 1 -> 18, 2 -> 20, 3 -> 22 */
-    definirLayout(&config);
-
-    return config;
 }
 
 /*
@@ -472,251 +359,6 @@ int carregarJogo(Jogo *jogo)
     return 1;
 }
 
-// 6. EXIBIÇÃO DO TABULEIRO
-void imprimirSeparador(int colunas)
-{
-    printf("     +");
-    for (int j = 0; j < colunas; j++)
-        printf("----+");
-    printf("\n");
-}
-
-void exibirTabuleiro(Jogo *jogo)
-{
-    Configuracao *config = &jogo->config;
-
-    printf("\n  Pontos: %d", jogo->pontos);
-    printf("   |   Pares: %d/%d\n\n", jogo->paresEncontrados, config->totalCartas / 2);
-
-    printf("      ");
-    for (int j = 0; j < config->colunas; j++)
-        printf(" %2d  ", j + 1);
-    printf("\n");
-    imprimirSeparador(config->colunas);
-
-    for (int i = 0; i < config->linhas; i++)
-    {
-        printf("  %2d |", i + 1);
-        for (int j = 0; j < config->colunas; j++)
-        {
-            int estado = jogo->estado[i][j];
-            if (estado == cartaVirada)
-            {
-                printf(" %2d |", jogo->cartas[i][j]);
-            }
-            else if (estado == cartaEncontrada)
-            {
-                printf("    |");
-            }
-            else
-            {
-                printf(" ?? |");
-            }
-        }
-        printf("\n");
-        imprimirSeparador(config->colunas);
-    }
-}
-
-// 7. LÓGICA DA PARTIDA
-int escolherCarta(Jogo *jogo, char qual[], int *linha, int *coluna)
-{
-    char buffer[64];
-    int valores[2];
-
-    while (1)
-    {
-        printf("\n%s carta - digite linha e coluna (ex.: 2 3) ou 0 para cancelar: ", qual);
-        int quantidade = -1;
-        if (lerLinha(buffer, (int)sizeof(buffer)))
-        {
-            quantidade = extrairNumeros(buffer, valores, 2);
-        }
-
-        if (quantidade == 1 && valores[0] == 0)
-            return 0;
-
-        if (quantidade == 2)
-        {
-            int l = valores[0] - 1;
-            int c = valores[1] - 1;
-            if (l < 0 || l >= jogo->config.linhas || c < 0 || c >= jogo->config.colunas)
-            {
-                printf("Posicao fora do tabuleiro (linhas 1-%d, colunas 1-%d).\n",
-                       jogo->config.linhas, jogo->config.colunas);
-            }
-            else if (jogo->estado[l][c] != cartaOculta)
-            {
-                printf("Essa carta ja esta virada ou ja foi encontrada. Escolha outra.\n");
-            }
-            else
-            {
-                *linha = l;
-                *coluna = c;
-                return 1;
-            }
-        }
-        else
-        {
-            printf("Entrada invalida. Digite dois numeros: a linha e a coluna.\n");
-        }
-    }
-}
-
-void jogarTurno(Jogo *jogo)
-{
-    int l1, c1, l2, c2;
-
-    limparTela();
-    exibirTabuleiro(jogo);
-    if (!escolherCarta(jogo, "Primeira", &l1, &c1))
-        return;
-    jogo->estado[l1][c1] = cartaVirada;
-
-    limparTela();
-    exibirTabuleiro(jogo);
-    if (!escolherCarta(jogo, "Segunda", &l2, &c2))
-    {
-        jogo->estado[l1][c1] = cartaOculta; /* cancelou: desvira a primeira */
-        return;
-    }
-    jogo->estado[l2][c2] = cartaVirada;
-
-    int acertou = jogo->cartas[l1][c1] == jogo->cartas[l2][c2];
-    if (acertou)
-    {
-        jogo->pontos += pontosPorAcerto;
-        jogo->paresEncontrados++;
-    }
-    else
-    {
-        jogo->pontos -= pontosPorErro;
-    }
-
-    /* Mostra as duas cartas viradas antes de remover/esconder. */
-    limparTela();
-    exibirTabuleiro(jogo);
-    if (acertou)
-    {
-        printf("\nAcertou! +%d pontos.\n", pontosPorAcerto);
-    }
-    else
-    {
-        printf("\nErrou! -%d pontos.\n", pontosPorErro);
-    }
-    pausar();
-
-    int novoEstado = acertou ? cartaEncontrada : cartaOculta;
-    jogo->estado[l1][c1] = novoEstado;
-    jogo->estado[l2][c2] = novoEstado;
-}
-
-void informarSalvamento(int sucesso)
-{
-    if (sucesso)
-    {
-        printf("\nJogo salvo com sucesso.\n");
-    }
-    else
-    {
-        printf("\nErro: nao foi possivel salvar o jogo em \"%s\".\n", arquivoSave);
-    }
-}
-
-void perguntarSalvar(Jogo *jogo)
-{
-    printf("\nDeseja salvar o jogo antes de sair?\n");
-    printf("  1 - Sim\n");
-    printf("  2 - Nao\n\n");
-    if (lerInteiro("Escolha uma opcao: ", 1, 2) == 1)
-    {
-        informarSalvamento(salvarJogo(jogo));
-        pausar();
-    }
-}
-
-int telaFinal(Jogo *jogo)
-{
-    if (jogo->vinculadoAoSave)
-    {
-        remove(arquivoSave);
-        jogo->vinculadoAoSave = 0;
-    }
-
-    limparTela();
-    exibirTabuleiro(jogo);
-    printf("\nParabens! Voce encontrou todos os pares!\n");
-    printf("Pontuacao final: %d\n\n", jogo->pontos);
-
-    printf("  1 - Jogar novamente\n");
-    printf("  2 - Voltar ao menu inicial\n");
-    printf("  0 - Sair\n\n");
-
-    int opcao = lerInteiro("Escolha uma opcao: ", 0, 2);
-    if (opcao == 1)
-        return fimJogarNovamente;
-    if (opcao == 2)
-        return fimVoltarMenu;
-    return fimSair;
-}
-
-int jogarPartida(Jogo *jogo)
-{
-    while (1)
-    {
-        if (jogoTerminou(jogo))
-            return telaFinal(jogo);
-
-        limparTela();
-        exibirTabuleiro(jogo);
-        printf("\n  1 - Virar um par de cartas\n");
-        printf("  2 - Salvar jogo\n");
-        printf("  3 - Voltar ao menu inicial\n");
-        printf("  0 - Sair do jogo\n\n");
-
-        switch (lerInteiro("Escolha uma opcao: ", 0, 3))
-        {
-        case 1:
-            jogarTurno(jogo);
-            break;
-        case 2:
-            informarSalvamento(salvarJogo(jogo));
-            pausar();
-            break;
-        case 3:
-            perguntarSalvar(jogo);
-            return fimVoltarMenu;
-        default:
-            perguntarSalvar(jogo);
-            return fimSair;
-        }
-    }
-}
-
-// 8. MENUS E MAIN
-int menuPrincipal(void)
-{
-    int temSave = existeJogoSalvo();
-
-    limparTela();
-    printf("                                                 oo          \n");
-    printf("\n");
-    printf("88d8b.d8b. .d8888b. 88d8b.d8b. .d8888b. 88d888b. dP .d8888b. \n");
-    printf("88'`88'`88 88ooood8 88'`88'`88 88'  `88 88'  `88 88 88'  `88 \n");
-    printf("88  88  88 88.  ... 88  88  88 88.  .88 88       88 88.  .88 \n");
-    printf("dP  dP  dP `88888P' dP  dP  dP `88888P' dP       dP `88888P8 \n");
-    printf("\n");
-    printf("  1 - Novo jogo\n");
-    if (temSave)
-        printf("  2 - Carregar jogo\n");
-    printf("  0 - Sair\n\n");
-
-    int maximo = 1;
-    if (temSave)
-        maximo = 2;
-    return lerInteiro("Escolha uma opcao: ", 0, maximo);
-}
-
 /* ---------- Funcao auxiliar de verificacao ---------- */
 static bool inicializar(bool ok, const char *descricao)
 {
@@ -726,6 +368,14 @@ static bool inicializar(bool ok, const char *descricao)
         return false;
     }
     return true;
+}
+
+void desenharBotao(ALLEGRO_FONT *fonte, float x, float y, float w, float h, const char *texto) {
+    al_draw_filled_rounded_rectangle(x, y, x + w, y + h, 10, 10, al_map_rgb(82, 0, 112));
+    al_draw_rounded_rectangle(x, y, x + w, y + h, 10, 10, al_map_rgb(160, 60, 200), 2);
+    al_draw_text(fonte, al_map_rgb(255, 255, 255),
+        x + w / 2.0f, y + 10,
+        ALLEGRO_ALIGN_CENTRE, texto);
 }
 
 bool clicouNoBotao(ALLEGRO_MOUSE_STATE mouse, float x1, float y1, float x2, float y2)
@@ -750,10 +400,7 @@ void logicaTelaInicial(GameState *gameState)
 
     int y = 200;
 
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "Novo Jogo");
+    desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Novo Jogo" );
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         tela = TELA_ESCOLHER_QTD_DE_CARTAS;
@@ -764,10 +411,7 @@ void logicaTelaInicial(GameState *gameState)
 
     if (existeJogoSalvo())
     {
-        al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-        al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                     LARGURA_TELA / 2, y + 10,
-                     ALLEGRO_ALIGN_CENTRE, "Carregar Jogo");
+        desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Carregar Jogo" );
         if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
         {
             carregarJogo(&jogo);
@@ -778,10 +422,7 @@ void logicaTelaInicial(GameState *gameState)
 
     y += altura_botao + 10;
 
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "Sair");
+    desenharBotao(gameState->fonte_menor ,x1, y,  largura_botao, altura_botao, "Sair" );
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         rodando = 0;
@@ -805,11 +446,7 @@ void qtd_Cartas(GameState *gameState)
     int x2 = x1 + largura_botao;
 
     int y = 200;
-
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "18 cartas");
+    desenharBotao(gameState->fonte_menor, x1, y, largura_botao, altura_botao, "18 cartas");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         Configuracao conf;
@@ -822,10 +459,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "20 cartas");
+    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "20 cartas");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         Configuracao conf;
@@ -838,10 +472,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "22 cartas");
+    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "22 cartas");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         Configuracao conf;
@@ -854,10 +485,7 @@ void qtd_Cartas(GameState *gameState)
 
     y += altura_botao + 10;
 
-    al_draw_filled_rounded_rectangle(x1, y, x2, y + altura_botao, 10, 10, al_map_rgb(82, 0, 112));
-    al_draw_text(gameState->fonte_menor, al_map_rgb(255, 255, 255),
-                 LARGURA_TELA / 2, y + 10,
-                 ALLEGRO_ALIGN_CENTRE, "Sair");
+    desenharBotao(gameState->fonte_menor, x1, y,  largura_botao, altura_botao, "Sair");
     if (clicouNoBotao(mouse, x1, y, x2, y + altura_botao))
     {
         rodando = 0;

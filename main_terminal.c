@@ -49,7 +49,7 @@ typedef struct {
 
 // 2. UTILIDADES DE TELA E ENTRADA SEGURA
 void limparTela() {
-    system("cls");
+    system("cls"); // só vai funcionar para windows, como não podemos usar nada para checar OS, vai ficar assim.
 }
 
 int lerLinha(char buffer[], int tamanho) {

@@ -215,6 +215,18 @@ h3.sec {
 @media (max-width: 520px) { .routes > div { grid-template-columns: 1fr; gap: 4px; } }
 .note { margin: 0; padding: 12px 16px; background: var(--code-bg); border-radius: 8px; }
 
+/* explicação passo a passo */
+.explain { display: grid; gap: 12px; min-width: 0; }
+.explain > * { min-width: 0; }
+.explain p { margin: 0; max-width: 72ch; }
+.explain h5 { margin: 4px 0 0; font-family: var(--font-display); font-size: 15px; }
+.steps { margin: 0; padding-left: 24px; display: grid; gap: 18px; }
+.steps li { min-width: 0; }
+.steps li > * + * { margin-top: 8px; }
+.step-title { font-weight: 600; }
+.step-title .where { font-weight: 400; margin-left: 8px; }
+.snippet { margin: 0; padding: 10px 14px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; line-height: 1.5; }
+
 /* tabelas */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -409,6 +421,61 @@ dP  dP  dP `88888P&#x27; dP  dP  dP `88888P&#x27; dP       dP `88888P8</pre>
     <div><dt>Chama</dt><dd><span class="none">nenhuma função do jogo</span></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>fflush</code><span class="ln">56</span></span><span class="chip lib"><code>fgets</code><span class="ln">57</span></span><span class="chip lib"><code>printf</code><span class="ln">58</span></span><span class="chip lib"><code>exit</code><span class="ln">59</span></span><span class="chip lib"><code>getchar</code><span class="ln">69, 71</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Recebe um vetor de caracteres (<code>buffer</code>) e o tamanho dele, e coloca ali o que o jogador
+    digitou. Retorna <code>1</code> se a linha coube inteira e <code>0</code> se era grande demais.
+    Ela existe porque o <code>scanf</code> deixa sobras no teclado quando a pessoa digita algo inesperado,
+    e essas sobras atrapalham a leitura seguinte.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Mostra a pergunta antes de esperar a resposta <span class="where">linha 56</span></p>
+<pre class="snippet"><code>fflush(stdout);</code></pre>
+<p>O texto do <code>printf</code> pode ficar guardado numa memória temporária antes de ir para a tela.
+             <code>fflush(stdout)</code> força a exibição, para o jogador ver a pergunta antes de o programa parar
+             esperando a digitação.</p>
+</li>
+<li>
+<p class="step-title">Lê a linha e trata o fim da entrada <span class="where">linhas 57–60</span></p>
+<pre class="snippet"><code>if (fgets(buffer, tamanho, stdin) == NULL) {
+    printf("\nEntrada encerrada. Saindo do jogo.\n");
+    exit(0);
+}</code></pre>
+<p><code>fgets</code> lê no máximo <code>tamanho - 1</code> caracteres e sempre termina o texto com
+             <code>'\0'</code>, então nunca escreve além do vetor. Se o ENTER couber, o <code>'\n'</code> também é
+             guardado.</p>
+             <p>Ele devolve <code>NULL</code> quando não há mais nada para ler (Ctrl+Z no Windows, Ctrl+D no Linux)
+             ou quando há erro. Sem essa checagem, os laços que repetem a pergunta ficariam presos para sempre,
+             por isso o programa encerra com <code>exit(0)</code>. O que não foi salvo se perde.</p>
+</li>
+<li>
+<p class="step-title">Procura o ENTER <span class="where">linhas 62–67</span></p>
+<pre class="snippet"><code>for (int i = 0; buffer[i] != '\0'; i++) {
+    if (buffer[i] == '\n') {
+        buffer[i] = '\0';
+        return 1;
+    }
+}</code></pre>
+<p>Percorre o texto até o <code>'\0'</code>. Se achar o <code>'\n'</code>, a linha veio inteira: ele é
+             trocado por <code>'\0'</code> (apagando o ENTER do texto) e a função retorna <code>1</code>.</p>
+</li>
+<li>
+<p class="step-title">Joga fora o excesso <span class="where">linhas 69–73</span></p>
+<pre class="snippet"><code>int c = getchar();
+while (c != '\n' &amp;&amp; c != EOF) {
+    c = getchar();
+}
+return 0;</code></pre>
+<p>Só chega aqui se não havia <code>'\n'</code> no vetor, ou seja, o resto da linha ainda está
+             esperando no teclado. <code>getchar</code> consome um caractere por vez até o ENTER (ou o fim da
+             entrada). Assim o excesso não é lido como resposta da próxima pergunta. Retorna <code>0</code> para
+             avisar que a entrada não vale.</p>
+</li>
+</ol>
+<p class="note"><strong>Exemplo</strong> com o vetor de 64 posições usado no jogo: digitando <code>2 3</code> e
+ENTER, o <code>fgets</code> guarda <code>"2 3\n"</code>, o laço transforma em <code>"2 3"</code> e retorna
+<code>1</code>. Com 63 caracteres ou mais, o ENTER não cabe: o resto é descartado e retorna <code>0</code>.</p>
+</div>
   <div class="diagram"><svg class="flow" viewBox="-256 -32 909 652" width="909" height="652" style="width:909px" role="img" aria-label="Fluxograma de lerLinha()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M250.0 17.5 L250.0 72.5" marker-end="url(#arw)"/><path class="e" d="M250.0 111.5 L250.0 164.5" marker-end="url(#arw)"/><path class="e" d="M250.0 203.5 L250.0 236.0" marker-end="url(#arw)"/><path class="e" d="M388.7 276.0 L442.2 276.0" marker-end="url(#arw)"/><path class="e" d="M537.5 295.5 L537.5 355.8" marker-end="url(#arw)"/><path class="e" d="M250.0 316.0 L250.0 364.1" marker-end="url(#arw)"/><path class="e" d="M250.0 427.1 L250.0 477.3" marker-end="url(#arw)"/><path class="e" d="M250.0 516.3 L250.0 571.3" marker-end="url(#arw)"/><path class="e" d="M166.7 395.6 L-58.1 395.6" marker-end="url(#arw)"/><path class="e" d="M-150.0 423.6 L-150.0 479.3" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="149.4" y="-17.5" width="201.2" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="250.0" y="4.1">lerLinha(buffer, tamanho)</text></g><g class="nd"><rect class="s s-lib" x="194.2" y="72.5" width="111.6" height="39.0" rx="6"/><text class="t t-lib" x="250.0" y="96.1">fflush(stdout)</text></g><g class="nd"><polygon class="s s-io" points="150.5,164.5 361.5,164.5 349.5,203.5 138.5,203.5"/><text class="t t-io" x="250.0" y="188.1">fgets(buffer, tamanho, stdin)</text></g><g class="nd"><polygon class="s s-dec" points="250.0,236.0 388.7,276.0 250.0,316.0 111.3,276.0"/><text class="t t-dec" x="250.0" y="271.6">fgets devolveu NULL?</text><text class="t t-dec" x="250.0" y="288.6">(a entrada acabou)</text></g><g class="nd"><polygon class="s s-io" points="448.2,256.5 638.8,256.5 626.8,295.5 436.2,295.5"/><text class="t t-io" x="537.5" y="280.1">printf: Entrada encerrada</text></g><g class="nd"><rect class="s s-endalt" x="453.0" y="355.8" width="169.0" height="52.0" rx="20.0"/><text class="t t-endalt t-b" x="537.5" y="377.4">FIM ALTERNATIVO</text><text class="t t-endalt" x="537.5" y="394.4">exit(0)</text></g><g class="nd"><polygon class="s s-dec" points="250.0,364.1 333.3,395.6 250.0,427.1 166.7,395.6"/><text class="t t-dec" x="250.0" y="399.7">a linha tem &#x27;\n&#x27;?</text></g><g class="nd"><rect class="s s-proc" x="183.3" y="477.3" width="133.4" height="39.0" rx="6"/><text class="t t-proc" x="250.0" y="500.9">troca &#x27;\n&#x27; por &#x27;\0&#x27;</text></g><g class="nd"><rect class="s s-ret" x="204.0" y="571.3" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="250.0" y="592.9">return 1</text></g><g class="nd"><rect class="s s-lib" x="-241.9" y="367.6" width="183.8" height="56.0" rx="6"/><text class="t t-lib" x="-150.0" y="391.2">getchar() até &#x27;\n&#x27; ou EOF</text><text class="t t-lib" x="-150.0" y="408.2">descarta o resto da linha</text></g><g class="nd"><rect class="s s-ret" x="-196.0" y="479.3" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="-150.0" y="500.9">return 0</text></g><rect class="lbg" x="400.3" y="257.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="415.5" y="269.0" text-anchor="middle">sim</text><rect class="lbg" x="254.0" y="331.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="259.0" y="344.0" text-anchor="start">não</text><rect class="lbg" x="254.0" y="443.2" width="30.4" height="16" rx="3"/><text class="t-lbl" x="259.0" y="456.2" text-anchor="start">sim</text><rect class="lbg" x="-31.3" y="376.6" width="171.3" height="16" rx="3"/><text class="t-lbl" x="54.3" y="388.6" text-anchor="middle">não: linha maior que o buffer</text></svg></div>
 </article>
 
@@ -500,6 +567,38 @@ dP  dP  dP `88888P&#x27; dP  dP  dP `88888P&#x27; dP       dP `88888P8</pre>
     <div><dt>Chama</dt><dd><span class="none">nenhuma função do jogo</span></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>free</code><span class="ln">133, 135</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Devolve ao sistema a memória de uma matriz criada por <code>alocarMatriz</code>. Precisa receber o número
+    de linhas porque, só com o ponteiro, não há como saber quantas linhas existem. Para entender o formato da
+    matriz, veja o desenho em <a href="#fn-alocarMatriz"><code>alocarMatriz()</code></a>.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Não faz nada se não há matriz <span class="where">linha 131</span></p>
+<pre class="snippet"><code>if (matriz == NULL) return;</code></pre>
+<p>Se o ponteiro é <code>NULL</code>, nada foi alocado. Sem essa linha, <code>matriz[i]</code> tentaria
+             ler um endereço inválido e o programa quebraria.</p>
+</li>
+<li>
+<p class="step-title">Libera cada linha <span class="where">linhas 132–134</span></p>
+<pre class="snippet"><code>for (int i = 0; i &lt; linhas; i++) {
+    free(matriz[i]);
+}</code></pre>
+<p>Um <code>free</code> para cada linha. Se alguma posição for <code>NULL</code> (alocação que parou no
+             meio), não há problema: <code>free(NULL)</code> não faz nada.</p>
+</li>
+<li>
+<p class="step-title">Libera o vetor de ponteiros <span class="where">linha 135</span></p>
+<pre class="snippet"><code>free(matriz);</code></pre>
+<p>Tem que ser por último. Os endereços das linhas estão guardados nesse vetor; se ele fosse liberado
+             primeiro, não daria mais para acessá-los com segurança e as linhas ficariam presas na memória
+             (vazamento).</p>
+</li>
+</ol>
+<p class="note">A função recebe uma cópia do ponteiro, então não consegue colocar <code>NULL</code> na variável de
+quem chamou. Quem faz isso é <a href="#fn-liberarJogo"><code>liberarJogo()</code></a>, para evitar que a mesma
+memória seja usada ou liberada de novo.</p>
+</div>
   <div class="diagram"><svg class="flow" viewBox="108 -32 417 362" width="417" height="362" style="width:417px" role="img" aria-label="Fluxograma de liberarMatriz()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M230.0 17.5 L230.0 58.5" marker-end="url(#arw)"/><path class="e" d="M318.1 90.0 L414.0 90.0" marker-end="url(#arw)"/><path class="e" d="M230.0 121.5 L230.0 157.5" marker-end="url(#arw)"/><path class="e" d="M230.0 220.5 L230.0 260.0" marker-end="url(#arw)"/><path class="e" d="M174.1 288.0 L137.0 288.0 L137.0 189.0 L165.0 189.0" marker-end="url(#arw)"/><path class="e" d="M295.0 189.0 L409.6 189.0" marker-end="url(#arw)"/><path class="e" d="M460.0 208.5 L460.0 270.5" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="121.9" y="-17.5" width="216.1" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="230.0" y="4.1">liberarMatriz(matriz, linhas)</text></g><g class="nd"><polygon class="s s-dec" points="230.0,58.5 318.1,90.0 230.0,121.5 141.9,90.0"/><text class="t t-dec" x="230.0" y="94.1">matriz == NULL?</text></g><g class="nd"><rect class="s s-ret" x="414.0" y="72.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="460.0" y="94.1">return</text></g><g class="nd"><polygon class="s s-dec" points="230.0,157.5 295.0,189.0 230.0,220.5 165.0,189.0"/><text class="t t-dec" x="230.0" y="193.1">i &lt; linhas?</text></g><g class="nd"><rect class="s s-lib" x="174.1" y="260.0" width="111.8" height="56.0" rx="6"/><text class="t t-lib" x="230.0" y="283.6">free(matriz[i])</text><text class="t t-lib" x="230.0" y="300.6">i++</text></g><g class="nd"><rect class="s s-lib" x="409.6" y="169.5" width="100.9" height="39.0" rx="6"/><text class="t t-lib" x="460.0" y="193.1">free(matriz)</text></g><g class="nd"><rect class="s s-ret" x="414.0" y="270.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="460.0" y="292.1">return</text></g><rect class="lbg" x="350.8" y="71.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="366.0" y="83.0" text-anchor="middle">sim</text><rect class="lbg" x="234.0" y="130.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="239.0" y="143.5" text-anchor="start">não</text><rect class="lbg" x="234.0" y="231.2" width="30.4" height="16" rx="3"/><text class="t-lbl" x="239.0" y="244.2" text-anchor="start">sim</text><rect class="lbg" x="337.2" y="170.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="352.3" y="182.0" text-anchor="middle">não</text></svg></div>
 </article>
 
@@ -515,6 +614,57 @@ dP  dP  dP `88888P&#x27; dP  dP  dP `88888P&#x27; dP       dP `88888P8</pre>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-liberarMatriz"><code>liberarMatriz()</code><span class="ln">145</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>calloc</code><span class="ln">139, 143</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Cria uma matriz de inteiros com o tamanho decidido durante a execução e devolve o endereço dela
+    (<code>int **</code>), ou <code>NULL</code> se faltar memória. O jogo a usa duas vezes: uma para os valores das
+    cartas e outra para o estado de cada carta.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Cria o vetor de ponteiros <span class="where">linhas 139–140</span></p>
+<pre class="snippet"><code>int **matriz = calloc((size_t)linhas, sizeof(int *));
+if (matriz == NULL) return NULL;</code></pre>
+<p><code>calloc(quantidade, tamanho)</code> reserva memória <strong>e zera tudo</strong>. Aqui são
+             <code>linhas</code> posições do tamanho de um ponteiro (<code>int *</code>), todas começando como
+             <code>NULL</code>. O <code>(size_t)</code> converte o número para o tipo que o <code>calloc</code> espera.
+             Se falhar, retorna <code>NULL</code> na hora.</p>
+</li>
+<li>
+<p class="step-title">Cria cada linha <span class="where">linhas 142–143</span></p>
+<pre class="snippet"><code>for (int i = 0; i &lt; linhas; i++) {
+    matriz[i] = calloc((size_t)colunas, sizeof(int));</code></pre>
+<p>Para cada linha, reserva <code>colunas</code> inteiros e guarda o endereço em <code>matriz[i]</code>.
+             Como vêm zerados, na matriz de estado todas as cartas já começam ocultas
+             (<code>cartaOculta = 0</code>). Depois disso dá para usar <code>matriz[i][j]</code> normalmente.</p>
+</li>
+<li>
+<p class="step-title">Desfaz tudo se uma linha falhar <span class="where">linhas 144–147</span></p>
+<pre class="snippet"><code>if (matriz[i] == NULL) {
+    liberarMatriz(matriz, linhas); // linhas não alocadas são NULL
+    return NULL;
+}</code></pre>
+<p>Se faltar memória no meio, as linhas já criadas precisam ser liberadas. Dá para passar o total de
+             <code>linhas</code> porque as que não chegaram a ser criadas continuam <code>NULL</code> (graças ao
+             <code>calloc</code> do passo 1).</p>
+</li>
+<li>
+<p class="step-title">Entrega a matriz pronta <span class="where">linha 149</span></p>
+<pre class="snippet"><code>return matriz;</code></pre>
+<p>A memória continua existindo depois que a função termina, até alguém chamar
+             <a href="#fn-liberarMatriz"><code>liberarMatriz()</code></a>.</p>
+</li>
+</ol>
+<p>A matriz dinâmica não é um bloco único. É um vetor de ponteiros, e cada ponteiro aponta para uma linha
+alocada separadamente. No tabuleiro 3 × 6:</p>
+<pre class="snippet"><code>matriz (int **)
+   |
+   v
+ [ matriz[0] ] ---> [ 0 ][ 0 ][ 0 ][ 0 ][ 0 ][ 0 ]
+ [ matriz[1] ] ---> [ 0 ][ 0 ][ 0 ][ 0 ][ 0 ][ 0 ]
+ [ matriz[2] ] ---> [ 0 ][ 0 ][ 0 ][ 0 ][ 0 ][ 0 ]
+  (int *)             (int)</code></pre>
+<p>São 4 alocações (1 para os ponteiros e 3 para as linhas), portanto são necessários 4 <code>free</code>.</p>
+</div>
   <div class="diagram"><svg class="flow" viewBox="100 -32 593 641" width="593" height="641" style="width:593px" role="img" aria-label="Fluxograma de alocarMatriz()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M270.0 17.5 L270.0 70.5" marker-end="url(#arw)"/><path class="e" d="M270.0 109.5 L270.0 148.5" marker-end="url(#arw)"/><path class="e" d="M355.2 180.0 L480.3 180.0" marker-end="url(#arw)"/><path class="e" d="M270.0 211.5 L270.0 247.5" marker-end="url(#arw)"/><path class="e" d="M335.0 279.0 L478.8 279.0" marker-end="url(#arw)"/><path class="e" d="M270.0 310.5 L270.0 358.5" marker-end="url(#arw)"/><path class="e" d="M270.0 397.5 L270.0 445.5" marker-end="url(#arw)"/><path class="e" d="M355.2 477.0 L455.9 477.0" marker-end="url(#arw)"/><path class="e" d="M567.0 496.5 L567.0 558.5" marker-end="url(#arw)"/><path class="e" d="M270.0 508.5 L270.0 556.5" marker-end="url(#arw)"/><path class="e" d="M224.0 576.0 L113.5 576.0 L113.5 279.0 L205.0 279.0" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="157.5" y="-17.5" width="224.9" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="270.0" y="4.1">alocarMatriz(linhas, colunas)</text></g><g class="nd"><rect class="s s-lib" x="175.6" y="70.5" width="188.8" height="39.0" rx="6"/><text class="t t-lib" x="270.0" y="94.1">calloc(linhas, sizeof(int *))</text></g><g class="nd"><polygon class="s s-dec" points="270.0,148.5 355.2,180.0 270.0,211.5 184.8,180.0"/><text class="t t-dec" x="270.0" y="184.1">devolveu NULL?</text></g><g class="nd"><rect class="s s-ret" x="480.3" y="162.5" width="119.4" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="540.0" y="184.1">return NULL</text></g><g class="nd"><polygon class="s s-dec" points="270.0,247.5 335.0,279.0 270.0,310.5 205.0,279.0"/><text class="t t-dec" x="270.0" y="283.1">i &lt; linhas?</text></g><g class="nd"><rect class="s s-ret" x="478.8" y="261.5" width="122.4" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="540.0" y="283.1">return matriz</text></g><g class="nd"><rect class="s s-lib" x="141.5" y="358.5" width="256.9" height="39.0" rx="6"/><text class="t t-lib" x="270.0" y="382.1">matriz[i] = calloc(colunas, sizeof(int))</text></g><g class="nd"><polygon class="s s-dec" points="270.0,445.5 355.2,477.0 270.0,508.5 184.8,477.0"/><text class="t t-dec" x="270.0" y="481.1">devolveu NULL?</text></g><g class="nd"><rect class="s s-func" x="455.9" y="457.5" width="222.1" height="39.0" rx="3"/><line class="s-bar" x1="463.9" y1="457.5" x2="463.9" y2="496.5"/><line class="s-bar" x1="670.1" y1="457.5" x2="670.1" y2="496.5"/><text class="t t-func t-b" x="567.0" y="481.1">liberarMatriz(matriz, linhas)</text></g><g class="nd"><rect class="s s-ret" x="507.3" y="558.5" width="119.4" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="567.0" y="580.1">return NULL</text></g><g class="nd"><rect class="s s-proc" x="224.0" y="556.5" width="92.0" height="39.0" rx="6"/><text class="t t-proc" x="270.0" y="580.1">i++</text></g><rect class="lbg" x="402.6" y="161.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="417.8" y="173.0" text-anchor="middle">sim</text><rect class="lbg" x="274.0" y="220.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="279.0" y="233.5" text-anchor="start">não</text><rect class="lbg" x="391.8" y="260.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="406.9" y="272.0" text-anchor="middle">não</text><rect class="lbg" x="274.0" y="325.5" width="30.4" height="16" rx="3"/><text class="t-lbl" x="279.0" y="338.5" text-anchor="start">sim</text><rect class="lbg" x="390.4" y="458.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="405.6" y="470.0" text-anchor="middle">sim</text><rect class="lbg" x="274.0" y="523.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="279.0" y="536.5" text-anchor="start">não</text></svg></div>
 </article>
 
@@ -652,6 +802,89 @@ dP  dP  dP `88888P&#x27; dP  dP  dP `88888P&#x27; dP       dP `88888P8</pre>
     <div><dt>Chama</dt><dd><span class="none">nenhuma função do jogo</span></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>fopen</code><span class="ln">247</span></span><span class="chip lib"><code>fwrite</code><span class="ln">252, 253, 254, 255, 258, 261</span></span><span class="chip lib"><code>fclose</code><span class="ln">264</span></span><span class="chip lib"><code>remove</code><span class="ln">266</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Grava o jogo em <code>jogo_da_memoria.bin</code> e retorna <code>1</code> se deu certo ou <code>0</code> se
+    falhou. O arquivo é binário: os números são copiados como estão na memória, não como texto. A leitura em
+    <a href="#fn-carregarJogo"><code>carregarJogo()</code></a> precisa seguir exatamente a mesma ordem.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Abre o arquivo para escrita <span class="where">linhas 247–248</span></p>
+<pre class="snippet"><code>FILE *arquivo = fopen(arquivoSave, "wb");
+if (arquivo == NULL) return 0;</code></pre>
+<p><code>"wb"</code> significa escrever (<em>write</em>) em modo binário. Cria o arquivo ou, se já existir,
+             <strong>apaga o conteúdo antigo</strong>. Se não conseguir abrir (pasta sem permissão, por exemplo),
+             retorna <code>0</code>.</p>
+</li>
+<li>
+<p class="step-title">Guarda quantos itens cada linha tem <span class="where">linha 250</span></p>
+<pre class="snippet"><code>size_t colunas = (size_t)jogo-&gt;config.colunas;</code></pre>
+<p>É usado nos laços abaixo, tanto para pedir a escrita quanto para conferir o resultado. É do tipo
+             <code>size_t</code> porque é o tipo que o <code>fwrite</code> usa.</p>
+</li>
+<li>
+<p class="step-title">Grava o cabeçalho <span class="where">linhas 252–255</span></p>
+<pre class="snippet"><code>int ok = fwrite(&amp;assinaturaSave, sizeof(int), 1, arquivo) == 1 &amp;&amp;
+         fwrite(&amp;versaoSave, sizeof(int), 1, arquivo) == 1 &amp;&amp;
+         fwrite(&amp;jogo-&gt;config, sizeof(Configuracao), 1, arquivo) == 1 &amp;&amp;
+         fwrite(&amp;jogo-&gt;pontos, sizeof(int), 1, arquivo) == 1;</code></pre>
+<p><code>fwrite(endereço, tamanho de um item, quantidade, arquivo)</code> devolve quantos itens
+             conseguiu gravar. Cada chamada é comparada com <code>1</code> e todas são ligadas por
+             <code>&amp;&amp;</code>: na primeira que falhar, as seguintes nem são executadas e <code>ok</code> vira
+             <code>0</code>.</p>
+</li>
+<li>
+<p class="step-title">Grava as duas matrizes <span class="where">linhas 257–262</span></p>
+<pre class="snippet"><code>for (int i = 0; ok &amp;&amp; i &lt; jogo-&gt;config.linhas; i++) {
+    ok = fwrite(jogo-&gt;cartas[i], sizeof(int), colunas, arquivo) == colunas;
+}
+for (int i = 0; ok &amp;&amp; i &lt; jogo-&gt;config.linhas; i++) {
+    ok = fwrite(jogo-&gt;estado[i], sizeof(int), colunas, arquivo) == colunas;
+}</code></pre>
+<p>Cada linha é um bloco separado na memória, então é gravada uma por vez. Gravar só o
+             <code>struct Jogo</code> não serviria: <code>cartas</code> e <code>estado</code> são ponteiros, e o
+             arquivo guardaria endereços, que não valem nada numa próxima execução. O <code>ok &amp;&amp;</code> na
+             condição para o laço se algo já falhou.</p>
+</li>
+<li>
+<p class="step-title">Fecha e confirma a gravação <span class="where">linha 264</span></p>
+<pre class="snippet"><code>if (fclose(arquivo) != 0) ok = 0;</code></pre>
+<p>Parte dos dados pode ainda estar numa memória temporária e só ir para o disco no
+             <code>fclose</code>. Se ele falhar (disco cheio, por exemplo), o salvamento também falhou.</p>
+</li>
+<li>
+<p class="step-title">Apaga o arquivo se algo deu errado <span class="where">linhas 265–268</span></p>
+<pre class="snippet"><code>if (!ok) {
+    remove(arquivoSave); // não deixa um arquivo pela metade
+    return 0;
+}</code></pre>
+<p><code>remove</code> evita deixar um arquivo incompleto. Atenção: como o <code>"wb"</code> já tinha
+             apagado o conteúdo anterior, numa falha o salvamento antigo também é perdido.</p>
+</li>
+<li>
+<p class="step-title">Marca o jogo como salvo <span class="where">linhas 270–271</span></p>
+<pre class="snippet"><code>jogo-&gt;vinculadoAoSave = 1;
+return 1;</code></pre>
+<p><code>vinculadoAoSave</code> indica que o arquivo no disco pertence a esta partida. Quando ela for
+             vencida, <a href="#fn-telaFinal"><code>telaFinal()</code></a> apaga o arquivo.</p>
+</li>
+</ol>
+<h5>O que fica dentro do arquivo</h5>
+<div class="table-wrap"><table>
+<thead><tr><th>Ordem</th><th>Conteúdo</th><th>Tamanho (int de 4 bytes)</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Assinatura: identifica que o arquivo é deste jogo</td><td class="num">4 bytes</td></tr>
+<tr><td class="num">2</td><td>Versão do formato (2)</td><td class="num">4 bytes</td></tr>
+<tr><td class="num">3</td><td><code>Configuracao</code>: total de cartas, linhas e colunas</td><td class="num">12 bytes</td></tr>
+<tr><td class="num">4</td><td>Pontos</td><td class="num">4 bytes</td></tr>
+<tr><td class="num">5</td><td>Matriz <code>cartas</code>, linha por linha</td><td class="num">total de cartas × 4</td></tr>
+<tr><td class="num">6</td><td>Matriz <code>estado</code>, linha por linha</td><td class="num">total de cartas × 4</td></tr>
+</tbody>
+</table></div>
+<p class="hint">Um jogo de 20 cartas ocupa 24 + 80 + 80 = 184 bytes.</p>
+<p class="note"><code>paresEncontrados</code> não é gravado: ele é recalculado na hora de carregar, a partir da
+matriz <code>estado</code>.</p>
+</div>
   <div class="diagram"><svg class="flow" viewBox="110 -32 560 836" width="560" height="836" style="width:560px" role="img" aria-label="Fluxograma de salvarJogo()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M260.0 17.5 L260.0 64.5" marker-end="url(#arw)"/><path class="e" d="M260.0 103.5 L260.0 136.5" marker-end="url(#arw)"/><path class="e" d="M342.5 168.0 L474.0 168.0" marker-end="url(#arw)"/><path class="e" d="M260.0 199.5 L260.0 228.2" marker-end="url(#arw)"/><path class="e" d="M260.0 284.2 L260.0 320.7" marker-end="url(#arw)"/><path class="e" d="M260.0 359.7 L260.0 400.5" marker-end="url(#arw)"/><path class="e" d="M260.0 439.5 L260.0 484.5" marker-end="url(#arw)"/><path class="e" d="M260.0 523.5 L260.0 556.4" marker-end="url(#arw)"/><path class="e" d="M341.3 596.4 L436.5 596.4" marker-end="url(#arw)"/><path class="e" d="M546.0 624.4 L546.0 675.5" marker-end="url(#arw)"/><path class="e" d="M260.0 636.4 L260.0 673.5" marker-end="url(#arw)"/><path class="e" d="M260.0 712.5 L260.0 755.3" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="186.7" y="-17.5" width="146.7" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="260.0" y="4.1">salvarJogo(jogo)</text></g><g class="nd"><polygon class="s s-io" points="170.3,64.5 361.7,64.5 349.7,103.5 158.3,103.5"/><text class="t t-io" x="260.0" y="88.1">fopen(arquivoSave, &quot;wb&quot;)</text></g><g class="nd"><polygon class="s s-dec" points="260.0,136.5 342.5,168.0 260.0,199.5 177.5,168.0"/><text class="t t-dec" x="260.0" y="172.1">abriu o arquivo?</text></g><g class="nd"><rect class="s s-ret" x="474.0" y="150.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="520.0" y="172.1">return 0</text></g><g class="nd"><polygon class="s s-io" points="166.3,228.2 365.7,228.2 353.7,284.2 154.3,284.2"/><text class="t t-io" x="260.0" y="251.8">fwrite: assinatura, versão,</text><text class="t t-io" x="260.0" y="268.8">config, pontos</text></g><g class="nd"><polygon class="s s-io" points="136.9,320.7 395.1,320.7 383.1,359.7 124.9,359.7"/><text class="t t-io" x="260.0" y="344.3">fwrite: matriz cartas, linha por linha</text></g><g class="nd"><polygon class="s s-io" points="135.5,400.5 396.5,400.5 384.5,439.5 123.5,439.5"/><text class="t t-io" x="260.0" y="424.1">fwrite: matriz estado, linha por linha</text></g><g class="nd"><polygon class="s s-io" points="201.5,484.5 330.5,484.5 318.5,523.5 189.5,523.5"/><text class="t t-io" x="260.0" y="508.1">fclose(arquivo)</text></g><g class="nd"><polygon class="s s-dec" points="260.0,556.4 341.3,596.4 260.0,636.4 178.7,596.4"/><text class="t t-dec" x="260.0" y="592.0">gravou tudo</text><text class="t t-dec" x="260.0" y="609.0">sem erro?</text></g><g class="nd"><rect class="s s-lib" x="436.5" y="568.4" width="218.9" height="56.0" rx="6"/><text class="t t-lib" x="546.0" y="592.0">remove(arquivoSave)</text><text class="t t-lib" x="546.0" y="609.0">não deixa arquivo pela metade</text></g><g class="nd"><rect class="s s-ret" x="500.0" y="675.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="546.0" y="697.1">return 0</text></g><g class="nd"><rect class="s s-proc" x="179.1" y="673.5" width="161.7" height="39.0" rx="6"/><text class="t t-proc" x="260.0" y="697.1">vinculadoAoSave = 1</text></g><g class="nd"><rect class="s s-ret" x="214.0" y="755.3" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="260.0" y="776.9">return 1</text></g><rect class="lbg" x="393.2" y="149.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="408.3" y="161.0" text-anchor="middle">não</text><rect class="lbg" x="264.0" y="204.8" width="30.4" height="16" rx="3"/><text class="t-lbl" x="269.0" y="217.8" text-anchor="start">sim</text><rect class="lbg" x="373.8" y="577.4" width="30.2" height="16" rx="3"/><text class="t-lbl" x="388.9" y="589.4" text-anchor="middle">não</text><rect class="lbg" x="264.0" y="646.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="269.0" y="659.0" text-anchor="start">sim</text></svg></div>
 </article>
 
@@ -682,6 +915,106 @@ dP  dP  dP `88888P&#x27; dP  dP  dP `88888P&#x27; dP       dP `88888P8</pre>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-zerarJogo"><code>zerarJogo()</code><span class="ln">310</span></a><a class="chip" href="#fn-definirLayout"><code>definirLayout()</code><span class="ln">327</span></a><a class="chip" href="#fn-alocarJogo"><code>alocarJogo()</code><span class="ln">334</span></a><a class="chip" href="#fn-validarJogoCarregado"><code>validarJogoCarregado()</code><span class="ln">348</span></a><a class="chip" href="#fn-liberarJogo"><code>liberarJogo()</code><span class="ln">350</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>fopen</code><span class="ln">312</span></span><span class="chip lib"><code>fread</code><span class="ln">317, 318, 321, 322, 339, 342</span></span><span class="chip lib"><code>fgetc</code><span class="ln">344</span></span><span class="chip lib"><code>fclose</code><span class="ln">346</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Faz o caminho inverso de <a href="#fn-salvarJogo"><code>salvarJogo()</code></a>: lê o arquivo na mesma ordem e
+    reconstrói o jogo. Retorna <code>1</code> se deu certo e <code>0</code> se não. Como o arquivo pode estar
+    cortado ou ter sido alterado, cada parte é conferida. A variável <code>ok</code> começa a valer na leitura do
+    cabeçalho e, depois que vira <code>0</code>, as etapas de leitura seguintes são puladas.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Começa com um jogo vazio <span class="where">linha 310</span></p>
+<pre class="snippet"><code>zerarJogo(jogo);</code></pre>
+<p>Zera todos os campos, deixando os ponteiros como <code>NULL</code>. Assim é seguro chamar
+             <code>liberarJogo</code> em qualquer falha posterior.</p>
+</li>
+<li>
+<p class="step-title">Abre o arquivo para leitura <span class="where">linhas 312–313</span></p>
+<pre class="snippet"><code>FILE *arquivo = fopen(arquivoSave, "rb");
+if (arquivo == NULL) return 0;</code></pre>
+<p><code>"rb"</code> significa ler (<em>read</em>) em modo binário. Se o arquivo não existir ou não puder
+             ser aberto, retorna <code>0</code>.</p>
+</li>
+<li>
+<p class="step-title">Lê e confere o cabeçalho <span class="where">linhas 315–322</span></p>
+<pre class="snippet"><code>int assinatura = 0;
+int versao = 0;
+int ok = fread(&amp;assinatura, sizeof(int), 1, arquivo) == 1 &amp;&amp;
+         fread(&amp;versao, sizeof(int), 1, arquivo) == 1 &amp;&amp;
+         assinatura == assinaturaSave &amp;&amp;
+         versao == versaoSave &amp;&amp;
+         fread(&amp;jogo-&gt;config, sizeof(Configuracao), 1, arquivo) == 1 &amp;&amp;
+         fread(&amp;jogo-&gt;pontos, sizeof(int), 1, arquivo) == 1;</code></pre>
+<p><code>fread</code> tem os mesmos parâmetros do <code>fwrite</code> e devolve quantos itens conseguiu
+             ler. A assinatura e a versão precisam ser iguais às esperadas; se não forem, o <code>&amp;&amp;</code>
+             interrompe a cadeia e o resto nem é lido. Depois vêm a configuração e os pontos.</p>
+</li>
+<li>
+<p class="step-title">Confere o tamanho do tabuleiro <span class="where">linhas 324–330</span></p>
+<pre class="snippet"><code>if (ok) {
+    Configuracao esperada = {0};
+    esperada.totalCartas = jogo-&gt;config.totalCartas;
+    ok = definirLayout(&amp;esperada) &amp;&amp;
+         esperada.linhas == jogo-&gt;config.linhas &amp;&amp;
+         esperada.colunas == jogo-&gt;config.colunas;
+}</code></pre>
+<p>Não confia nas linhas e colunas do arquivo. Pega só o total de cartas, pergunta a
+             <code>definirLayout</code> qual deveria ser o formato (18, 20 ou 22) e compara. Isso impede que um valor
+             absurdo seja usado para alocar memória ou percorrer as matrizes.</p>
+</li>
+<li>
+<p class="step-title">Aloca as matrizes <span class="where">linhas 331–335</span></p>
+<pre class="snippet"><code>if (!ok) {
+    jogo-&gt;config.linhas = 0;
+} else {
+    ok = alocarJogo(jogo);
+}</code></pre>
+<p>Se o cabeçalho é válido, <code>alocarJogo</code> cria <code>cartas</code> e <code>estado</code> com o
+             tamanho lido. Se não é, <code>linhas</code> é zerado por precaução, para que um número inválido não
+             sobre dentro de <code>jogo</code>.</p>
+</li>
+<li>
+<p class="step-title">Lê as duas matrizes <span class="where">linhas 337–343</span></p>
+<pre class="snippet"><code>size_t colunas = (size_t)jogo-&gt;config.colunas;
+for (int i = 0; ok &amp;&amp; i &lt; jogo-&gt;config.linhas; i++) {
+    ok = fread(jogo-&gt;cartas[i], sizeof(int), colunas, arquivo) == colunas;
+}
+for (int i = 0; ok &amp;&amp; i &lt; jogo-&gt;config.linhas; i++) {
+    ok = fread(jogo-&gt;estado[i], sizeof(int), colunas, arquivo) == colunas;
+}</code></pre>
+<p>Uma linha por vez, primeiro todas as de <code>cartas</code> e depois todas as de <code>estado</code>, a
+             mesma ordem da gravação. Se o arquivo acabar antes da hora, <code>fread</code> lê menos que
+             <code>colunas</code> e <code>ok</code> vira <code>0</code>.</p>
+</li>
+<li>
+<p class="step-title">Garante que não sobrou nada <span class="where">linhas 344–346</span></p>
+<pre class="snippet"><code>if (ok) ok = (fgetc(arquivo) == EOF); // não pode sobrar nada no arquivo
+
+fclose(arquivo);</code></pre>
+<p><code>fgetc</code> tenta ler mais um byte e o esperado é <code>EOF</code> (fim do arquivo). Se vier
+             qualquer outra coisa, o arquivo é maior do que deveria. Em seguida o arquivo é fechado.</p>
+</li>
+<li>
+<p class="step-title">Valida o conteúdo e limpa se for inválido <span class="where">linhas 348–352</span></p>
+<pre class="snippet"><code>if (ok) ok = validarJogoCarregado(jogo);
+if (!ok) {
+    liberarJogo(jogo);
+    return 0;
+}</code></pre>
+<p><a href="#fn-validarJogoCarregado"><code>validarJogoCarregado()</code></a> confere se cada valor aparece
+             exatamente duas vezes, se os estados fazem sentido e se o jogo ainda não terminou. Ela também recalcula
+             <code>paresEncontrados</code>. Em qualquer falha, a memória é liberada e a função retorna
+             <code>0</code>; o <code>main</code> então descarta o arquivo.</p>
+</li>
+<li>
+<p class="step-title">Marca o jogo como carregado <span class="where">linhas 354–355</span></p>
+<pre class="snippet"><code>jogo-&gt;vinculadoAoSave = 1;
+return 1;</code></pre>
+<p>O jogo em memória veio do arquivo, então fica vinculado a ele e o arquivo será apagado se a partida
+             for vencida.</p>
+</li>
+</ol>
+</div>
   <div class="diagram"><svg class="flow" viewBox="-96 -32 1056 1683" width="1056" height="1683" style="width:1056px" role="img" aria-label="Fluxograma de carregarJogo()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M300.0 17.5 L300.0 70.5" marker-end="url(#arw)"/><path class="e" d="M300.0 109.5 L300.0 160.5" marker-end="url(#arw)"/><path class="e" d="M300.0 199.5 L300.0 238.5" marker-end="url(#arw)"/><path class="e" d="M382.5 270.0 L554.0 270.0" marker-end="url(#arw)"/><path class="e" d="M300.0 301.5 L300.0 336.5" marker-end="url(#arw)"/><path class="e" d="M300.0 392.5 L300.0 428.0" marker-end="url(#arw)"/><path class="e" d="M300.0 508.0 L300.0 552.0" marker-end="url(#arw)"/><path class="e" d="M300.0 591.0 L300.0 635.0" marker-end="url(#arw)"/><path class="e" d="M169.2 468.0 L-15.0 468.0 L-15.0 647.0" marker-end="url(#arw)"/><path class="e" d="M156.5 675.0 L52.0 675.0" marker-end="url(#arw)"/><path class="e" d="M300.0 715.0 L300.0 759.0" marker-end="url(#arw)"/><path class="e" d="M300.0 798.0 L300.0 837.0" marker-end="url(#arw)"/><path class="e" d="M300.0 900.0 L300.0 943.5" marker-end="url(#arw)"/><path class="e" d="M300.0 982.5 L300.0 1029.5" marker-end="url(#arw)"/><path class="e" d="M300.0 1085.5 L300.0 1137.0" marker-end="url(#arw)"/><path class="e" d="M365.0 868.5 L463.5 868.5 L463.5 1156.5 L364.5 1156.5" marker-end="url(#arw)"/><path class="e" d="M-15.0 703.0 L-15.0 1156.5 L235.5 1156.5" marker-end="url(#arw)"/><path class="e" d="M300.0 1176.0 L300.0 1219.5" marker-end="url(#arw)"/><path class="e" d="M300.0 1282.5 L300.0 1330.5" marker-end="url(#arw)"/><path class="e" d="M300.0 1369.5 L300.0 1413.0" marker-end="url(#arw)"/><path class="e" d="M399.1 1251.0 L600.0 1251.0 L600.0 1330.5" marker-end="url(#arw)"/><path class="e" d="M382.0 1444.5 L600.0 1444.5 L600.0 1369.5" marker-end="url(#arw)"/><path class="e" d="M676.7 1350.0 L854.0 1350.0" marker-end="url(#arw)"/><path class="e" d="M300.0 1476.0 L300.0 1519.5" marker-end="url(#arw)"/><path class="e" d="M300.0 1558.5 L300.0 1602.5" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="220.1" y="-17.5" width="159.9" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="300.0" y="4.1">carregarJogo(jogo)</text></g><g class="nd"><rect class="s s-func" x="227.1" y="70.5" width="145.8" height="39.0" rx="3"/><line class="s-bar" x1="235.1" y1="70.5" x2="235.1" y2="109.5"/><line class="s-bar" x1="364.9" y1="70.5" x2="364.9" y2="109.5"/><text class="t t-func t-b" x="300.0" y="94.1">zerarJogo(jogo)</text></g><g class="nd"><polygon class="s s-io" points="213.7,160.5 398.3,160.5 386.3,199.5 201.7,199.5"/><text class="t t-io" x="300.0" y="184.1">fopen(arquivoSave, &quot;rb&quot;)</text></g><g class="nd"><polygon class="s s-dec" points="300.0,238.5 382.5,270.0 300.0,301.5 217.5,270.0"/><text class="t t-dec" x="300.0" y="274.1">abriu o arquivo?</text></g><g class="nd"><rect class="s s-ret" x="554.0" y="252.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="600.0" y="274.1">return 0</text></g><g class="nd"><polygon class="s s-io" points="208.6,336.5 403.4,336.5 391.4,392.5 196.6,392.5"/><text class="t t-io" x="300.0" y="360.1">fread: assinatura, versão,</text><text class="t t-io" x="300.0" y="377.1">config, pontos</text></g><g class="nd"><polygon class="s s-dec" points="300.0,428.0 430.8,468.0 300.0,508.0 169.2,468.0"/><text class="t t-dec" x="300.0" y="463.6">leu tudo e assinatura</text><text class="t t-dec" x="300.0" y="480.6">e versão conferem?</text></g><g class="nd"><rect class="s s-func" x="196.9" y="552.0" width="206.1" height="39.0" rx="3"/><line class="s-bar" x1="204.9" y1="552.0" x2="204.9" y2="591.0"/><line class="s-bar" x1="395.1" y1="552.0" x2="395.1" y2="591.0"/><text class="t t-func t-b" x="300.0" y="575.6">definirLayout(&amp;esperada)</text></g><g class="nd"><polygon class="s s-dec" points="300.0,635.0 443.5,675.0 300.0,715.0 156.5,675.0"/><text class="t t-dec" x="300.0" y="670.6">layout válido e igual</text><text class="t t-dec" x="300.0" y="687.6">ao gravado no arquivo?</text></g><g class="nd"><rect class="s s-proc" x="-82.0" y="647.0" width="133.9" height="56.0" rx="6"/><text class="t t-proc" x="-15.0" y="670.6">config.linhas = 0</text><text class="t t-proc" x="-15.0" y="687.6">nada mais é lido</text></g><g class="nd"><rect class="s s-func" x="223.7" y="759.0" width="152.7" height="39.0" rx="3"/><line class="s-bar" x1="231.7" y1="759.0" x2="231.7" y2="798.0"/><line class="s-bar" x1="368.3" y1="759.0" x2="368.3" y2="798.0"/><text class="t t-func t-b" x="300.0" y="782.6">alocarJogo(jogo)</text></g><g class="nd"><polygon class="s s-dec" points="300.0,837.0 365.0,868.5 300.0,900.0 235.0,868.5"/><text class="t t-dec" x="300.0" y="872.6">alocou?</text></g><g class="nd"><polygon class="s s-io" points="176.5,943.5 435.5,943.5 423.5,982.5 164.5,982.5"/><text class="t t-io" x="300.0" y="967.1">fread: matriz cartas e matriz estado</text></g><g class="nd"><polygon class="s s-io" points="186.4,1029.5 425.6,1029.5 413.6,1085.5 174.4,1085.5"/><text class="t t-io" x="300.0" y="1053.1">fgetc(arquivo) == EOF?</text><text class="t t-io" x="300.0" y="1070.1">não pode sobrar nada no arquivo</text></g><g class="nd"><polygon class="s s-io" points="241.5,1137.0 370.5,1137.0 358.5,1176.0 229.5,1176.0"/><text class="t t-io" x="300.0" y="1160.6">fclose(arquivo)</text></g><g class="nd"><polygon class="s s-dec" points="300.0,1219.5 399.1,1251.0 300.0,1282.5 200.9,1251.0"/><text class="t t-dec" x="300.0" y="1255.1">tudo certo até aqui?</text></g><g class="nd"><rect class="s s-func" x="189.2" y="1330.5" width="221.6" height="39.0" rx="3"/><line class="s-bar" x1="197.2" y1="1330.5" x2="197.2" y2="1369.5"/><line class="s-bar" x1="402.8" y1="1330.5" x2="402.8" y2="1369.5"/><text class="t t-func t-b" x="300.0" y="1354.1">validarJogoCarregado(jogo)</text></g><g class="nd"><polygon class="s s-dec" points="300.0,1413.0 382.0,1444.5 300.0,1476.0 218.0,1444.5"/><text class="t t-dec" x="300.0" y="1448.6">o jogo é válido?</text></g><g class="nd"><rect class="s s-func" x="523.3" y="1330.5" width="153.5" height="39.0" rx="3"/><line class="s-bar" x1="531.3" y1="1330.5" x2="531.3" y2="1369.5"/><line class="s-bar" x1="668.7" y1="1330.5" x2="668.7" y2="1369.5"/><text class="t t-func t-b" x="600.0" y="1354.1">liberarJogo(jogo)</text></g><g class="nd"><rect class="s s-ret" x="854.0" y="1332.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="900.0" y="1354.1">return 0</text></g><g class="nd"><rect class="s s-proc" x="219.1" y="1519.5" width="161.7" height="39.0" rx="6"/><text class="t t-proc" x="300.0" y="1543.1">vinculadoAoSave = 1</text></g><g class="nd"><rect class="s s-ret" x="254.0" y="1602.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="300.0" y="1624.1">return 1</text></g><rect class="lbg" x="453.2" y="251.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="468.3" y="263.0" text-anchor="middle">não</text><rect class="lbg" x="304.0" y="310.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="323.0" text-anchor="start">sim</text><rect class="lbg" x="304.0" y="521.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="534.0" text-anchor="start">sim</text><rect class="lbg" x="62.0" y="449.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="77.1" y="461.0" text-anchor="middle">não</text><rect class="lbg" x="89.2" y="656.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="104.2" y="668.0" text-anchor="middle">não</text><rect class="lbg" x="304.0" y="728.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="741.0" text-anchor="start">sim</text><rect class="lbg" x="304.0" y="912.8" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="925.8" text-anchor="start">sim</text><rect class="lbg" x="399.2" y="849.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="414.2" y="861.5" text-anchor="middle">não</text><rect class="lbg" x="304.0" y="1297.5" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="1310.5" text-anchor="start">sim</text><rect class="lbg" x="484.5" y="1232.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="499.6" y="1244.0" text-anchor="middle">não</text><rect class="lbg" x="475.9" y="1425.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="491.0" y="1437.5" text-anchor="middle">não</text><rect class="lbg" x="304.0" y="1488.8" width="30.4" height="16" rx="3"/><text class="t-lbl" x="309.0" y="1501.8" text-anchor="start">sim</text></svg></div>
 </article>
 <h3 class="sec" id="secao-6"><span class="secnum">Seção 6</span> Exibição do tabuleiro</h3>

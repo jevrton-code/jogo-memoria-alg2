@@ -521,6 +521,68 @@ ENTER, o <code>fgets</code> guarda <code>"2 3\n"</code>, o laço transforma em <
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-ehEspaco"><code>ehEspaco()</code><span class="ln">89</span></a><a class="chip" href="#fn-ehDigito"><code>ehDigito()</code><span class="ln">91, 96</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="none">nenhuma</span></dd></div>
   </dl>
+  <div class="explain">
+<p>Transforma um texto como <code>"2 3"</code> nos números <code>2</code> e <code>3</code>, guardados no vetor
+    <code>valores</code>. Retorna quantos números encontrou, ou <code>-1</code> se o texto tem algo inválido ou mais
+    números que <code>maximo</code>. Retornar <code>0</code> significa que não havia número nenhum.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Prepara os contadores <span class="where">linhas 85–86</span></p>
+<pre class="snippet"><code>int quantidade = 0;
+int i = 0;</code></pre>
+<p><code>quantidade</code> conta os números já lidos e <code>i</code> é a posição atual no texto.</p>
+</li>
+<li>
+<p class="step-title">Pula os espaços e vê se acabou <span class="where">linhas 88–90</span></p>
+<pre class="snippet"><code>while (1) {
+    while (ehEspaco(texto[i])) i++;          // pula espaços
+    if (texto[i] == '\0') return quantidade; // acabou o texto</code></pre>
+<p><code>while (1)</code> é um laço sem condição de parada: só se sai dele por um <code>return</code>.
+             A cada volta, os espaços são pulados e, se chegou ao <code>'\0'</code>, a função devolve a
+             quantidade.</p>
+</li>
+<li>
+<p class="step-title">Recusa entrada inválida <span class="where">linhas 91–92</span></p>
+<pre class="snippet"><code>if (!ehDigito(texto[i])) return -1;      // não é número
+if (quantidade == maximo) return -1;     // números demais</code></pre>
+<p>Se o próximo caractere não é um dígito (letra, vírgula, sinal de menos), retorna <code>-1</code>. O
+             mesmo se já há <code>maximo</code> números e apareceu mais um, o que também protege o vetor
+             <code>valores</code> contra escrita além do tamanho.</p>
+</li>
+<li>
+<p class="step-title">Monta o número dígito a dígito <span class="where">linhas 94–101</span></p>
+<pre class="snippet"><code>int valor = 0;
+int digitos = 0;
+while (ehDigito(texto[i])) {
+    digitos++;
+    if (digitos &gt; 6) return -1;
+    valor = valor * 10 + (texto[i] - '0');
+    i++;
+}</code></pre>
+<p><code>texto[i] - '0'</code> converte o caractere no seu valor: <code>'7' - '0'</code> dá
+             <code>7</code>. Multiplicar o que já havia por <code>10</code> abre espaço para o próximo dígito. Para
+             <code>"123"</code>, <code>valor</code> passa por 1, 12 e 123.</p>
+             <p>O limite de 6 dígitos impede que um número gigante estoure a capacidade do <code>int</code>.</p>
+</li>
+<li>
+<p class="step-title">Guarda o número <span class="where">linhas 102–103</span></p>
+<pre class="snippet"><code>valores[quantidade] = valor;
+quantidade++;</code></pre>
+<p>Coloca o valor no vetor, conta mais um e volta ao início do laço para procurar o próximo.</p>
+</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Texto (com maximo = 2)</th><th>Retorno</th></tr></thead>
+<tbody>
+<tr><td><code>"2 3"</code></td><td><code>2</code> (valores 2 e 3)</td></tr>
+<tr><td><code>"  0 "</code></td><td><code>1</code> (valor 0)</td></tr>
+<tr><td><code>""</code></td><td><code>0</code></td></tr>
+<tr><td><code>"2,3"</code></td><td><code>-1</code></td></tr>
+<tr><td><code>"1 2 3"</code></td><td><code>-1</code></td></tr>
+</tbody>
+</table></div>
+</div>
   <div class="diagram"><svg class="flow" viewBox="89 -32 804 1154" width="804" height="1154" style="width:804px" role="img" aria-label="Fluxograma de extrairNumeros()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M250.0 17.5 L250.0 70.5" marker-end="url(#arw)"/><path class="e" d="M250.0 109.5 L250.0 160.5" marker-end="url(#arw)"/><path class="e" d="M250.0 199.5 L250.0 238.5" marker-end="url(#arw)"/><path class="e" d="M315.0 270.0 L454.0 270.0" marker-end="url(#arw)"/><path class="e" d="M500.0 250.5 L500.0 180.0 L330.6 180.0" marker-end="url(#arw)"/><path class="e" d="M250.0 301.5 L250.0 328.5" marker-end="url(#arw)"/><path class="e" d="M329.5 360.0 L498.9 360.0" marker-end="url(#arw)"/><path class="e" d="M250.0 391.5 L250.0 430.5" marker-end="url(#arw)"/><path class="e" d="M250.0 469.5 L250.0 508.5" marker-end="url(#arw)"/><path class="e" d="M315.0 540.0 L463.7 540.0" marker-end="url(#arw)"/><path class="e" d="M250.0 571.5 L250.0 598.5" marker-end="url(#arw)"/><path class="e" d="M365.8 630.0 L454.8 630.0" marker-end="url(#arw)"/><path class="e" d="M250.0 661.5 L250.0 700.5" marker-end="url(#arw)"/><path class="e" d="M250.0 739.5 L250.0 790.5" marker-end="url(#arw)"/><path class="e" d="M250.0 829.5 L250.0 868.5" marker-end="url(#arw)"/><path class="e" d="M315.0 900.0 L454.0 900.0" marker-end="url(#arw)"/><path class="e" d="M500.0 919.5 L500.0 958.5" marker-end="url(#arw)"/><path class="e" d="M565.5 990.0 L673.3 990.0" marker-end="url(#arw)"/><path class="e" d="M500.0 1021.5 L500.0 1052.0" marker-end="url(#arw)"/><path class="e" d="M597.6 1080.0 L879.7 1080.0 L879.7 810.0 L325.2 810.0" marker-end="url(#arw)"/><path class="e" d="M250.0 931.5 L250.0 1052.0" marker-end="url(#arw)"/><path class="e" d="M151.6 1080.0 L106.2 1080.0 L106.2 180.0 L169.4 180.0" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="103.5" y="-17.5" width="293.0" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="250.0" y="4.1">extrairNumeros(texto, valores, maximo)</text></g><g class="nd"><rect class="s s-proc" x="170.3" y="70.5" width="159.4" height="39.0" rx="6"/><text class="t t-proc" x="250.0" y="94.1">quantidade = 0, i = 0</text></g><g class="nd"><rect class="s s-func" x="169.4" y="160.5" width="161.2" height="39.0" rx="3"/><line class="s-bar" x1="177.4" y1="160.5" x2="177.4" y2="199.5"/><line class="s-bar" x1="322.6" y1="160.5" x2="322.6" y2="199.5"/><text class="t t-func t-b" x="250.0" y="184.1">ehEspaco(texto[i])</text></g><g class="nd"><polygon class="s s-dec" points="250.0,238.5 315.0,270.0 250.0,301.5 185.0,270.0"/><text class="t t-dec" x="250.0" y="274.1">é espaço?</text></g><g class="nd"><rect class="s s-proc" x="454.0" y="250.5" width="92.0" height="39.0" rx="6"/><text class="t t-proc" x="500.0" y="274.1">i++</text></g><g class="nd"><polygon class="s s-dec" points="250.0,328.5 329.5,360.0 250.0,391.5 170.5,360.0"/><text class="t t-dec" x="250.0" y="364.1">texto[i] == &#x27;\0&#x27;?</text></g><g class="nd"><rect class="s s-ret" x="498.9" y="342.5" width="152.2" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="575.0" y="364.1">return quantidade</text></g><g class="nd"><rect class="s s-func" x="174.8" y="430.5" width="150.5" height="39.0" rx="3"/><line class="s-bar" x1="182.8" y1="430.5" x2="182.8" y2="469.5"/><line class="s-bar" x1="317.2" y1="430.5" x2="317.2" y2="469.5"/><text class="t t-func t-b" x="250.0" y="454.1">ehDigito(texto[i])</text></g><g class="nd"><polygon class="s s-dec" points="250.0,508.5 315.0,540.0 250.0,571.5 185.0,540.0"/><text class="t t-dec" x="250.0" y="544.1">é dígito?</text></g><g class="nd"><rect class="s s-ret" x="463.7" y="514.0" width="122.7" height="52.0" rx="20.0"/><text class="t t-ret t-b" x="525.0" y="535.6">return -1</text><text class="t t-ret" x="525.0" y="552.6">não é número</text></g><g class="nd"><polygon class="s s-dec" points="250.0,598.5 365.8,630.0 250.0,661.5 134.2,630.0"/><text class="t t-dec" x="250.0" y="634.1">quantidade == maximo?</text></g><g class="nd"><rect class="s s-ret" x="454.8" y="604.0" width="140.4" height="52.0" rx="20.0"/><text class="t t-ret t-b" x="525.0" y="625.6">return -1</text><text class="t t-ret" x="525.0" y="642.6">números demais</text></g><g class="nd"><rect class="s s-proc" x="169.9" y="700.5" width="160.2" height="39.0" rx="6"/><text class="t t-proc" x="250.0" y="724.1">valor = 0, digitos = 0</text></g><g class="nd"><rect class="s s-func" x="174.8" y="790.5" width="150.5" height="39.0" rx="3"/><line class="s-bar" x1="182.8" y1="790.5" x2="182.8" y2="829.5"/><line class="s-bar" x1="317.2" y1="790.5" x2="317.2" y2="829.5"/><text class="t t-func t-b" x="250.0" y="814.1">ehDigito(texto[i])</text></g><g class="nd"><polygon class="s s-dec" points="250.0,868.5 315.0,900.0 250.0,931.5 185.0,900.0"/><text class="t t-dec" x="250.0" y="904.1">é dígito?</text></g><g class="nd"><rect class="s s-proc" x="454.0" y="880.5" width="92.0" height="39.0" rx="6"/><text class="t t-proc" x="500.0" y="904.1">digitos++</text></g><g class="nd"><polygon class="s s-dec" points="500.0,958.5 565.5,990.0 500.0,1021.5 434.5,990.0"/><text class="t t-dec" x="500.0" y="994.1">digitos &gt; 6?</text></g><g class="nd"><rect class="s s-ret" x="673.3" y="964.0" width="178.3" height="52.0" rx="20.0"/><text class="t t-ret t-b" x="762.5" y="985.6">return -1</text><text class="t t-ret" x="762.5" y="1002.6">número grande demais</text></g><g class="nd"><rect class="s s-proc" x="402.4" y="1052.0" width="195.3" height="56.0" rx="6"/><text class="t t-proc" x="500.0" y="1075.6">valor = valor × 10 + dígito</text><text class="t t-proc" x="500.0" y="1092.6">i++</text></g><g class="nd"><rect class="s s-proc" x="151.6" y="1052.0" width="196.8" height="56.0" rx="6"/><text class="t t-proc" x="250.0" y="1075.6">valores[quantidade] = valor</text><text class="t t-proc" x="250.0" y="1092.6">quantidade++</text></g><rect class="lbg" x="369.3" y="251.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="384.5" y="263.0" text-anchor="middle">sim</text><rect class="lbg" x="254.0" y="306.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="259.0" y="319.0" text-anchor="start">não</text><rect class="lbg" x="353.5" y="341.0" width="121.4" height="16" rx="3"/><text class="t-lbl" x="414.2" y="353.0" text-anchor="middle">sim: acabou o texto</text><rect class="lbg" x="254.0" y="402.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="259.0" y="415.0" text-anchor="start">não</text><rect class="lbg" x="374.2" y="521.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="389.3" y="533.0" text-anchor="middle">não</text><rect class="lbg" x="254.0" y="576.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="259.0" y="589.0" text-anchor="start">sim</text><rect class="lbg" x="395.1" y="611.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="410.3" y="623.0" text-anchor="middle">sim</text><rect class="lbg" x="254.0" y="672.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="259.0" y="685.0" text-anchor="start">não</text><rect class="lbg" x="369.3" y="881.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="384.5" y="893.0" text-anchor="middle">sim</text><rect class="lbg" x="604.2" y="971.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="619.4" y="983.0" text-anchor="middle">sim</text><rect class="lbg" x="504.0" y="1027.8" width="30.2" height="16" rx="3"/><text class="t-lbl" x="509.0" y="1040.8" text-anchor="start">não</text><rect class="lbg" x="254.0" y="982.8" width="30.2" height="16" rx="3"/><text class="t-lbl" x="259.0" y="995.8" text-anchor="start">não</text></svg></div>
 </article>
 
@@ -756,6 +818,72 @@ alocada separadamente. No tabuleiro 3 × 6:</p>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-zerarJogo"><code>zerarJogo()</code><span class="ln">210</span></a><a class="chip" href="#fn-alocarJogo"><code>alocarJogo()</code><span class="ln">214</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>rand</code><span class="ln">224</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Monta uma partida nova: zera tudo, cria as matrizes, coloca os pares no tabuleiro e embaralha. Retorna
+    <code>1</code> se deu certo e <code>0</code> se faltou memória. O truque central é tratar a matriz como se fosse
+    uma fila única de posições, de <code>0</code> a <code>total - 1</code>.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Começa do zero <span class="where">linhas 210–211</span></p>
+<pre class="snippet"><code>zerarJogo(jogo);
+jogo-&gt;config = config;</code></pre>
+<p><code>zerarJogo</code> deixa pontos, pares e <code>vinculadoAoSave</code> em <code>0</code> e os
+             ponteiros em <code>NULL</code>. Depois a configuração escolhida é copiada para dentro do jogo.</p>
+</li>
+<li>
+<p class="step-title">Cria as matrizes <span class="where">linha 214</span></p>
+<pre class="snippet"><code>if (!alocarJogo(jogo)) return 0;</code></pre>
+<p><code>alocarJogo</code> cria <code>cartas</code> e <code>estado</code>. Como vêm zeradas, todas as
+             cartas já começam ocultas. Se faltar memória, retorna <code>0</code>.</p>
+</li>
+<li>
+<p class="step-title">Coloca os pares em ordem <span class="where">linhas 219–221</span></p>
+<pre class="snippet"><code>for (int i = 0; i &lt; total; i++) {
+    jogo-&gt;cartas[i / colunas][i % colunas] = i / 2 + 1;
+}</code></pre>
+<p><code>i / 2 + 1</code> usa divisão inteira: as posições 0 e 1 recebem <code>1</code>, as posições 2 e 3
+             recebem <code>2</code>, e assim por diante.</p>
+             <p><code>i / colunas</code> dá a linha e <code>i % colunas</code> (resto da divisão) dá a coluna. Num
+             tabuleiro com 5 colunas, a posição 7 fica na linha <code>1</code>, coluna <code>2</code> (contando a partir
+             de zero).</p>
+</li>
+<li>
+<p class="step-title">Percorre de trás para frente e sorteia um parceiro <span class="where">linhas 223–224</span></p>
+<pre class="snippet"><code>for (int i = total - 1; i &gt; 0; i--) {
+    int j = rand() % (i + 1);</code></pre>
+<p>Este é o embaralhamento de <strong>Fisher-Yates</strong>. Para cada posição <code>i</code>, da última até a
+             segunda, <code>rand() % (i + 1)</code> sorteia um número <code>j</code> entre <code>0</code> e
+             <code>i</code>, inclusive. Pode sair o próprio <code>i</code>, e então a carta fica onde está. As posições
+             depois de <code>i</code> já estão decididas e não são mais mexidas.</p>
+</li>
+<li>
+<p class="step-title">Troca as duas cartas <span class="where">linhas 225–229</span></p>
+<pre class="snippet"><code>int *a = &amp;jogo-&gt;cartas[i / colunas][i % colunas];
+int *b = &amp;jogo-&gt;cartas[j / colunas][j % colunas];
+int temp = *a;
+*a = *b;
+*b = temp;</code></pre>
+<p><code>a</code> e <code>b</code> são ponteiros para as duas casas da matriz. A variável
+             <code>temp</code> guarda o valor de <code>a</code> antes de ele ser sobrescrito. Como só há troca de
+             lugar, cada valor continua aparecendo exatamente duas vezes.</p>
+</li>
+</ol>
+<p><strong>Exemplo</strong> reduzido, com 6 cartas e sorteios escolhidos para ilustrar:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>i</th><th>j sorteado</th><th>Cartas depois da troca</th></tr></thead>
+<tbody>
+<tr><td class="num">início</td><td class="num">–</td><td><code>1 1 2 2 3 3</code></td></tr>
+<tr><td class="num">5</td><td class="num">1</td><td><code>1 3 2 2 3 1</code></td></tr>
+<tr><td class="num">4</td><td class="num">0</td><td><code>3 3 2 2 1 1</code></td></tr>
+<tr><td class="num">3</td><td class="num">3</td><td><code>3 3 2 2 1 1</code></td></tr>
+<tr><td class="num">2</td><td class="num">0</td><td><code>2 3 3 2 1 1</code></td></tr>
+<tr><td class="num">1</td><td class="num">1</td><td><code>2 3 3 2 1 1</code></td></tr>
+</tbody>
+</table></div>
+<p class="note">A sequência de <code>rand()</code> muda a cada execução porque o <code>main</code> chama
+<code>srand(time(NULL))</code>.</p>
+</div>
   <div class="diagram"><svg class="flow" viewBox="98 -32 509 818.0" width="509" height="818.0" style="width:509px" role="img" aria-label="Fluxograma de criarNovoJogo()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M250.0 17.5 L250.0 70.5" marker-end="url(#arw)"/><path class="e" d="M250.0 109.5 L250.0 160.5" marker-end="url(#arw)"/><path class="e" d="M250.0 199.5 L250.0 238.5" marker-end="url(#arw)"/><path class="e" d="M250.0 277.5 L250.0 316.5" marker-end="url(#arw)"/><path class="e" d="M350.2 348.0 L454.0 348.0" marker-end="url(#arw)"/><path class="e" d="M250.0 379.5 L250.0 414.5" marker-end="url(#arw)"/><path class="e" d="M250.0 470.5 L250.0 510.5" marker-end="url(#arw)"/><path class="e" d="M250.0 590.5 L250.0 639.0" marker-end="url(#arw)"/><path class="e" d="M250.0 678.0 L250.0 716.0" marker-end="url(#arw)"/><path class="e" d="M160.4 744.0 L112.2 744.0 L112.2 550.5 L140.2 550.5" marker-end="url(#arw)"/><path class="e" d="M359.8 550.5 L479.0 550.5" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="141.8" y="-17.5" width="216.4" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="250.0" y="4.1">criarNovoJogo(jogo, config)</text></g><g class="nd"><rect class="s s-func" x="177.1" y="70.5" width="145.8" height="39.0" rx="3"/><line class="s-bar" x1="185.1" y1="70.5" x2="185.1" y2="109.5"/><line class="s-bar" x1="314.9" y1="70.5" x2="314.9" y2="109.5"/><text class="t t-func t-b" x="250.0" y="94.1">zerarJogo(jogo)</text></g><g class="nd"><rect class="s s-proc" x="169.4" y="160.5" width="161.2" height="39.0" rx="6"/><text class="t t-proc" x="250.0" y="184.1">jogo-&gt;config = config</text></g><g class="nd"><rect class="s s-func" x="173.7" y="238.5" width="152.7" height="39.0" rx="3"/><line class="s-bar" x1="181.7" y1="238.5" x2="181.7" y2="277.5"/><line class="s-bar" x1="318.3" y1="238.5" x2="318.3" y2="277.5"/><text class="t t-func t-b" x="250.0" y="262.1">alocarJogo(jogo)</text></g><g class="nd"><polygon class="s s-dec" points="250.0,316.5 350.2,348.0 250.0,379.5 149.8,348.0"/><text class="t t-dec" x="250.0" y="352.1">alocou as matrizes?</text></g><g class="nd"><rect class="s s-ret" x="454.0" y="330.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="500.0" y="352.1">return 0</text></g><g class="nd"><rect class="s s-proc" x="150.9" y="414.5" width="198.1" height="56.0" rx="6"/><text class="t t-proc" x="250.0" y="438.1">coloca as cartas em ordem</text><text class="t t-proc" x="250.0" y="455.1">1, 1, 2, 2, 3, 3, ...</text></g><g class="nd"><polygon class="s s-dec" points="250.0,510.5 359.8,550.5 250.0,590.5 140.2,550.5"/><text class="t t-dec" x="250.0" y="546.1">Fisher-Yates:</text><text class="t t-dec" x="250.0" y="563.1">i = total-1; i &gt; 0?</text></g><g class="nd"><rect class="s s-ret" x="479.0" y="533.0" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="525.0" y="554.6">return 1</text></g><g class="nd"><rect class="s s-lib" x="180.7" y="639.0" width="138.6" height="39.0" rx="6"/><text class="t t-lib" x="250.0" y="662.6">j = rand() % (i + 1)</text></g><g class="nd"><rect class="s s-proc" x="160.4" y="716.0" width="179.2" height="56.0" rx="6"/><text class="t t-proc" x="250.0" y="739.6">troca carta i com carta j</text><text class="t t-proc" x="250.0" y="756.6">i--</text></g><rect class="lbg" x="387.0" y="329.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="402.1" y="341.0" text-anchor="middle">não</text><rect class="lbg" x="254.0" y="388.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="259.0" y="401.0" text-anchor="start">sim</text><rect class="lbg" x="254.0" y="605.8" width="30.4" height="16" rx="3"/><text class="t-lbl" x="259.0" y="618.8" text-anchor="start">sim</text><rect class="lbg" x="404.3" y="531.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="419.4" y="543.5" text-anchor="middle">não</text></svg></div>
 </article>
 
@@ -900,6 +1028,70 @@ matriz <code>estado</code>.</p>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-jogoTerminou"><code>jogoTerminou()</code><span class="ln">306</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="none">nenhuma</span></dd></div>
   </dl>
+  <div class="explain">
+<p>Confere se o que veio do arquivo é um jogo possível. Retorna <code>1</code> se for válido e <code>0</code> se
+    não. O tamanho do tabuleiro já foi conferido por <a href="#fn-carregarJogo"><code>carregarJogo()</code></a>; aqui
+    se olha o conteúdo das matrizes.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Prepara os dados <span class="where">linhas 275–277</span></p>
+<pre class="snippet"><code>Configuracao *config = &amp;jogo-&gt;config;
+int pares = config-&gt;totalCartas / 2;
+int totalEncontradas = 0;</code></pre>
+<p><code>config</code> é um atalho (ponteiro) para a configuração. <code>pares</code> é metade das cartas e
+             <code>totalEncontradas</code> vai contar as cartas já encontradas.</p>
+</li>
+<li>
+<p class="step-title">Confere cada carta isoladamente <span class="where">linhas 279–288</span></p>
+<pre class="snippet"><code>for (int i = 0; i &lt; config-&gt;linhas; i++) {
+    for (int j = 0; j &lt; config-&gt;colunas; j++) {
+        int valor = jogo-&gt;cartas[i][j];
+        int estado = jogo-&gt;estado[i][j];
+
+        if (valor &lt; 1 || valor &gt; pares) return 0;
+        if (estado != cartaOculta &amp;&amp; estado != cartaEncontrada) return 0;
+        if (estado == cartaEncontrada) totalEncontradas++;
+    }
+}</code></pre>
+<p>Dois laços percorrem o tabuleiro. O valor precisa estar entre <code>1</code> e <code>pares</code>. O
+             estado só pode ser oculta ou encontrada: o jogo só é salvo entre um turno e outro, então nenhuma carta
+             poderia estar apenas virada.</p>
+</li>
+<li>
+<p class="step-title">Conta cada valor no tabuleiro inteiro <span class="where">linhas 290–300</span></p>
+<pre class="snippet"><code>for (int valor = 1; valor &lt;= pares; valor++) {
+    int ocorrencias = 0;
+    int encontradas = 0;
+    for (int i = 0; i &lt; config-&gt;linhas; i++) {
+        for (int j = 0; j &lt; config-&gt;colunas; j++) {
+            if (jogo-&gt;cartas[i][j] == valor) {
+                ocorrencias++;
+                if (jogo-&gt;estado[i][j] == cartaEncontrada) encontradas++;
+            }
+        }
+    }</code></pre>
+<p>São três laços um dentro do outro. O de fora escolhe um valor (1, 2, 3…) e os dois de dentro
+             procuram esse valor no tabuleiro, contando quantas vezes aparece (<code>ocorrencias</code>) e quantas
+             dessas estão encontradas (<code>encontradas</code>). Os contadores recomeçam do zero a cada valor.</p>
+</li>
+<li>
+<p class="step-title">Aplica as regras do par <span class="where">linhas 301–302</span></p>
+<pre class="snippet"><code>if (ocorrencias != 2) return 0;
+if (encontradas != 0 &amp;&amp; encontradas != 2) return 0;</code></pre>
+<p>Cada valor precisa aparecer exatamente duas vezes. E o par tem que estar inteiro oculto
+             (<code>0</code> encontradas) ou inteiro encontrado (<code>2</code>); nunca só uma das cartas.</p>
+</li>
+<li>
+<p class="step-title">Recalcula os pares e recusa jogo terminado <span class="where">linhas 305–306</span></p>
+<pre class="snippet"><code>jogo-&gt;paresEncontrados = totalEncontradas / 2;
+return !jogoTerminou(jogo); // um jogo já terminado não deveria estar salvo</code></pre>
+<p><code>paresEncontrados</code> não é gravado no arquivo, então é calculado aqui. Se todos os pares já
+             foram achados, a função retorna <code>0</code>, porque o save de uma partida vencida é apagado e não
+             deveria existir.</p>
+</li>
+</ol>
+</div>
   <div class="diagram"><svg class="flow" viewBox="109 -32 614 701.5" width="614" height="701.5" style="width:614px" role="img" aria-label="Fluxograma de validarJogoCarregado()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M340.0 17.5 L340.0 68.5" marker-end="url(#arw)"/><path class="e" d="M553.3 108.5 L663.0 108.5 L663.0 621.0" marker-end="url(#arw)"/><path class="e" d="M340.0 148.5 L340.0 203.5" marker-end="url(#arw)"/><path class="e" d="M557.2 243.5 L663.0 243.5 L663.0 621.0" marker-end="url(#arw)"/><path class="e" d="M340.0 283.5 L340.0 339.0" marker-end="url(#arw)"/><path class="e" d="M340.0 378.0 L340.0 419.0" marker-end="url(#arw)"/><path class="e" d="M340.0 458.0 L340.0 507.0" marker-end="url(#arw)"/><path class="e" d="M435.7 538.5 L663.0 538.5 L663.0 621.0" marker-end="url(#arw)"/><path class="e" d="M340.0 570.0 L340.0 621.0" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="232.2" y="-17.5" width="215.6" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="340.0" y="4.1">validarJogoCarregado(jogo)</text></g><g class="nd"><polygon class="s s-dec" points="340.0,68.5 553.3,108.5 340.0,148.5 126.7,108.5"/><text class="t t-dec" x="340.0" y="104.1">toda carta vale de 1 a pares e</text><text class="t t-dec" x="340.0" y="121.1">todo estado é oculta ou encontrada?</text></g><g class="nd"><polygon class="s s-dec" points="340.0,203.5 557.2,243.5 340.0,283.5 122.8,243.5"/><text class="t t-dec" x="340.0" y="239.1">cada valor aparece 2 vezes e o par</text><text class="t t-dec" x="340.0" y="256.1">está todo encontrado ou todo oculto?</text></g><g class="nd"><rect class="s s-proc" x="213.1" y="339.0" width="253.8" height="39.0" rx="6"/><text class="t t-proc" x="340.0" y="362.6">paresEncontrados = encontradas / 2</text></g><g class="nd"><rect class="s s-func" x="255.8" y="419.0" width="168.4" height="39.0" rx="3"/><line class="s-bar" x1="263.8" y1="419.0" x2="263.8" y2="458.0"/><line class="s-bar" x1="416.2" y1="419.0" x2="416.2" y2="458.0"/><text class="t t-func t-b" x="340.0" y="442.6">jogoTerminou(jogo)</text></g><g class="nd"><polygon class="s s-dec" points="340.0,507.0 435.7,538.5 340.0,570.0 244.3,538.5"/><text class="t t-dec" x="340.0" y="542.6">o jogo já terminou?</text></g><g class="nd"><rect class="s s-ret" x="294.0" y="621.0" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="340.0" y="642.6">return 1</text></g><g class="nd"><rect class="s s-ret" x="617.0" y="621.0" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="663.0" y="642.6">return 0</text></g><rect class="lbg" x="593.1" y="89.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="608.2" y="101.5" text-anchor="middle">não</text><rect class="lbg" x="344.0" y="167.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="349.0" y="180.0" text-anchor="start">sim</text><rect class="lbg" x="595.0" y="224.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="610.1" y="236.5" text-anchor="middle">não</text><rect class="lbg" x="344.0" y="302.3" width="30.4" height="16" rx="3"/><text class="t-lbl" x="349.0" y="315.3" text-anchor="start">sim</text><rect class="lbg" x="464.4" y="519.5" width="169.8" height="16" rx="3"/><text class="t-lbl" x="549.4" y="531.5" text-anchor="middle">sim: não deveria estar salvo</text><rect class="lbg" x="344.0" y="586.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="349.0" y="599.5" text-anchor="start">não</text></svg></div>
 </article>
 
@@ -1062,6 +1254,64 @@ return 1;</code></pre>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-lerLinha"><code>lerLinha()</code><span class="ln">401</span></a><a class="chip" href="#fn-extrairNumeros"><code>extrairNumeros()</code><span class="ln">402</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>printf</code><span class="ln">399, 411, 414, 421</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Pede uma posição ao jogador até receber uma que sirva. Retorna <code>1</code> quando há uma carta escolhida e
+    <code>0</code> se o jogador cancelou. Como precisa devolver <strong>dois</strong> números (linha e coluna) e o
+    <code>return</code> só devolve um, eles são entregues pelos ponteiros <code>linha</code> e <code>coluna</code>.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Pergunta, lê e separa os números <span class="where">linhas 398–403</span></p>
+<pre class="snippet"><code>while (1) {
+    printf("\n%s carta - digite linha e coluna (ex.: 2 3) ou 0 para cancelar: ", qual);
+    int quantidade = -1;
+    if (lerLinha(buffer, (int)sizeof(buffer))) {
+        quantidade = extrairNumeros(buffer, valores, 2);
+    }</code></pre>
+<p><code>quantidade</code> começa em <code>-1</code> (inválido). Só se a linha coube no vetor é que
+             <code>extrairNumeros</code> tenta ler até 2 números dela.</p>
+</li>
+<li>
+<p class="step-title">Trata o cancelamento <span class="where">linha 405</span></p>
+<pre class="snippet"><code>if (quantidade == 1 &amp;&amp; valores[0] == 0) return 0;</code></pre>
+<p>Um único número igual a <code>0</code> significa desistir da escolha.</p>
+</li>
+<li>
+<p class="step-title">Converte para índices da matriz <span class="where">linhas 407–409</span></p>
+<pre class="snippet"><code>if (quantidade == 2) {
+    int l = valores[0] - 1;
+    int c = valores[1] - 1;</code></pre>
+<p>O jogador conta a partir de 1 e a matriz a partir de 0, por isso o <code>- 1</code>.</p>
+</li>
+<li>
+<p class="step-title">Recusa posições que não servem <span class="where">linhas 410–414</span></p>
+<pre class="snippet"><code>if (l &lt; 0 || l &gt;= jogo-&gt;config.linhas || c &lt; 0 || c &gt;= jogo-&gt;config.colunas) {
+    printf("Posicao fora do tabuleiro (linhas 1-%d, colunas 1-%d).\n",
+           jogo-&gt;config.linhas, jogo-&gt;config.colunas);
+} else if (jogo-&gt;estado[l][c] != cartaOculta) {
+    printf("Essa carta ja esta virada ou ja foi encontrada. Escolha outra.\n");</code></pre>
+<p>Primeiro verifica se a posição existe e só depois olha o <code>estado</code>. A ordem importa: acessar
+             a matriz com um índice fora dos limites seria um erro. Cartas já viradas ou encontradas são
+             recusadas.</p>
+</li>
+<li>
+<p class="step-title">Entrega a posição <span class="where">linhas 415–418</span></p>
+<pre class="snippet"><code>} else {
+    *linha = l;
+    *coluna = c;
+    return 1;</code></pre>
+<p><code>*linha = l</code> escreve na variável de quem chamou (por exemplo, <code>l1</code> em
+             <code>jogarTurno</code>). O mesmo vale para a coluna.</p>
+</li>
+<li>
+<p class="step-title">Avisa que a entrada é inválida <span class="where">linhas 420–422</span></p>
+<pre class="snippet"><code>} else {
+    printf("Entrada invalida. Digite dois numeros: a linha e a coluna.\n");
+}</code></pre>
+<p>Qualquer outra quantidade de números cai aqui, e o laço pergunta de novo.</p>
+</li>
+</ol>
+</div>
   <div class="diagram"><svg class="flow" viewBox="-75 -32 866 909" width="866" height="909" style="width:866px" role="img" aria-label="Fluxograma de escolherCarta()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M270.0 17.5 L270.0 62.0" marker-end="url(#arw)"/><path class="e" d="M270.0 118.0 L270.0 165.0" marker-end="url(#arw)"/><path class="e" d="M270.0 204.0 L270.0 239.0" marker-end="url(#arw)"/><path class="e" d="M270.0 319.0 L270.0 358.5" marker-end="url(#arw)"/><path class="e" d="M270.0 397.5 L270.0 441.0" marker-end="url(#arw)"/><path class="e" d="M360.1 279.0 L553.5 279.0 L553.5 453.0" marker-end="url(#arw)"/><path class="e" d="M177.8 472.5 L33.8 472.5" marker-end="url(#arw)"/><path class="e" d="M362.2 472.5 L464.5 472.5" marker-end="url(#arw)"/><path class="e" d="M270.0 504.0 L270.0 531.5" marker-end="url(#arw)"/><path class="e" d="M367.1 571.5 L437.4 571.5" marker-end="url(#arw)"/><path class="e" d="M270.0 611.5 L270.0 643.5" marker-end="url(#arw)"/><path class="e" d="M369.1 675.0 L469.9 675.0" marker-end="url(#arw)"/><path class="e" d="M270.0 706.5 L270.0 750.0" marker-end="url(#arw)"/><path class="e" d="M270.0 789.0 L270.0 828.5" marker-end="url(#arw)"/><path class="e" d="M669.6 571.5 L728.5 571.5 L728.5 90.0 L405.7 90.0" marker-end="url(#arw)"/><path class="e" d="M637.1 675.0 L728.5 675.0 L728.5 90.0 L405.7 90.0" marker-end="url(#arw)"/><path class="e" d="M642.5 472.5 L728.5 472.5 L728.5 90.0 L405.7 90.0" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="116.6" y="-17.5" width="306.8" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="270.0" y="4.1">escolherCarta(jogo, qual, &amp;linha, &amp;coluna)</text></g><g class="nd"><polygon class="s s-io" points="140.3,62.0 411.7,62.0 399.7,118.0 128.3,118.0"/><text class="t t-io" x="270.0" y="85.6">printf: qual carta, digite linha e coluna</text><text class="t t-io" x="270.0" y="102.6">ou 0 para cancelar</text></g><g class="nd"><rect class="s s-func" x="185.7" y="165.0" width="168.6" height="39.0" rx="3"/><line class="s-bar" x1="193.7" y1="165.0" x2="193.7" y2="204.0"/><line class="s-bar" x1="346.3" y1="165.0" x2="346.3" y2="204.0"/><text class="t t-func t-b" x="270.0" y="188.6">lerLinha(buffer, 64)</text></g><g class="nd"><polygon class="s s-dec" points="270.0,239.0 360.1,279.0 270.0,319.0 179.9,279.0"/><text class="t t-dec" x="270.0" y="274.6">a linha coube</text><text class="t t-dec" x="270.0" y="291.6">no buffer?</text></g><g class="nd"><rect class="s s-func" x="139.4" y="358.5" width="261.2" height="39.0" rx="3"/><line class="s-bar" x1="147.4" y1="358.5" x2="147.4" y2="397.5"/><line class="s-bar" x1="392.6" y1="358.5" x2="392.6" y2="397.5"/><text class="t t-func t-b" x="270.0" y="382.1">extrairNumeros(buffer, valores, 2)</text></g><g class="nd"><polygon class="s s-dec" points="270.0,441.0 362.2,472.5 270.0,504.0 177.8,472.5"/><text class="t t-dec" x="270.0" y="476.6">quantos números?</text></g><g class="nd"><rect class="s s-ret" x="-60.8" y="446.5" width="94.6" height="52.0" rx="20.0"/><text class="t t-ret t-b" x="-13.5" y="468.1">return 0</text><text class="t t-ret" x="-13.5" y="485.1">cancelou</text></g><g class="nd"><polygon class="s s-io" points="470.5,453.0 648.5,453.0 636.5,492.0 458.5,492.0"/><text class="t t-io" x="553.5" y="476.6">printf: Entrada invalida</text></g><g class="nd"><polygon class="s s-dec" points="270.0,531.5 367.1,571.5 270.0,611.5 172.9,571.5"/><text class="t t-dec" x="270.0" y="567.1">posição dentro</text><text class="t t-dec" x="270.0" y="584.1">do tabuleiro?</text></g><g class="nd"><polygon class="s s-io" points="443.4,552.0 675.6,552.0 663.6,591.0 431.4,591.0"/><text class="t t-io" x="553.5" y="575.6">printf: Posicao fora do tabuleiro</text></g><g class="nd"><polygon class="s s-dec" points="270.0,643.5 369.1,675.0 270.0,706.5 170.9,675.0"/><text class="t t-dec" x="270.0" y="679.1">a carta está oculta?</text></g><g class="nd"><polygon class="s s-io" points="475.9,647.0 643.1,647.0 631.1,703.0 463.9,703.0"/><text class="t t-io" x="553.5" y="670.6">printf: carta ja virada</text><text class="t t-io" x="553.5" y="687.6">ou ja encontrada</text></g><g class="nd"><rect class="s s-proc" x="188.6" y="750.0" width="162.8" height="39.0" rx="6"/><text class="t t-proc" x="270.0" y="773.6">*linha = l, *coluna = c</text></g><g class="nd"><rect class="s s-ret" x="224.0" y="828.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="270.0" y="850.1">return 1</text></g><rect class="lbg" x="274.0" y="329.8" width="30.4" height="16" rx="3"/><text class="t-lbl" x="279.0" y="342.8" text-anchor="start">sim</text><rect class="lbg" x="441.7" y="260.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="456.8" y="272.0" text-anchor="middle">não</text><rect class="lbg" x="46.3" y="453.5" width="119.0" height="16" rx="3"/><text class="t-lbl" x="105.8" y="465.5" text-anchor="middle">1 número, igual a 0</text><rect class="lbg" x="361.5" y="453.5" width="103.6" height="16" rx="3"/><text class="t-lbl" x="413.3" y="465.5" text-anchor="middle">outra quantidade</text><rect class="lbg" x="274.0" y="508.8" width="69.3" height="16" rx="3"/><text class="t-lbl" x="279.0" y="521.8" text-anchor="start">2 números</text><rect class="lbg" x="387.2" y="552.5" width="30.2" height="16" rx="3"/><text class="t-lbl" x="402.3" y="564.5" text-anchor="middle">não</text><rect class="lbg" x="274.0" y="618.5" width="30.4" height="16" rx="3"/><text class="t-lbl" x="279.0" y="631.5" text-anchor="start">sim</text><rect class="lbg" x="404.4" y="656.0" width="30.2" height="16" rx="3"/><text class="t-lbl" x="419.5" y="668.0" text-anchor="middle">não</text><rect class="lbg" x="274.0" y="719.2" width="30.4" height="16" rx="3"/><text class="t-lbl" x="279.0" y="732.2" text-anchor="start">sim</text><rect class="lbg" x="732.5" y="272.2" width="45.0" height="16" rx="3"/><text class="t-lbl" x="737.5" y="285.2" text-anchor="start">repete</text></svg></div>
 </article>
 
@@ -1077,6 +1327,78 @@ return 1;</code></pre>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-limparTela"><code>limparTela()</code><span class="ln">429, 434, 451</span></a><a class="chip" href="#fn-exibirTabuleiro"><code>exibirTabuleiro()</code><span class="ln">430, 435, 452</span></a><a class="chip" href="#fn-escolherCarta"><code>escolherCarta()</code><span class="ln">431, 436</span></a><a class="chip" href="#fn-pausar"><code>pausar()</code><span class="ln">458</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>printf</code><span class="ln">454, 456</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>Executa uma jogada: o jogador vira duas cartas, a função compara os valores, ajusta a pontuação e decide o que
+    acontece com elas. Os valores ficam em <code>cartas</code> e nunca mudam durante a partida; o que muda é a matriz
+    <code>estado</code>.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Escolhe e vira a primeira carta <span class="where">linhas 429–432</span></p>
+<pre class="snippet"><code>limparTela();
+exibirTabuleiro(jogo);
+if (!escolherCarta(jogo, "Primeira", &amp;l1, &amp;c1)) return;
+jogo-&gt;estado[l1][c1] = cartaVirada;</code></pre>
+<p>Mostra o tabuleiro e chama <code>escolherCarta</code>, que preenche <code>l1</code> e <code>c1</code>
+             (o <code>&amp;</code> passa o endereço das variáveis). Se o jogador cancelar, a função termina sem mudar
+             nada.</p>
+</li>
+<li>
+<p class="step-title">Escolhe e vira a segunda carta <span class="where">linhas 434–440</span></p>
+<pre class="snippet"><code>limparTela();
+exibirTabuleiro(jogo);
+if (!escolherCarta(jogo, "Segunda", &amp;l2, &amp;c2)) {
+    jogo-&gt;estado[l1][c1] = cartaOculta; /* cancelou: desvira a primeira */
+    return;
+}
+jogo-&gt;estado[l2][c2] = cartaVirada;</code></pre>
+<p>Redesenha o tabuleiro já com a primeira aberta. Não dá para escolher a mesma carta de novo, porque ela
+             não está mais oculta. Se cancelar aqui, a primeira precisa ser desvirada antes de sair.</p>
+</li>
+<li>
+<p class="step-title">Compara e pontua <span class="where">linhas 442–448</span></p>
+<pre class="snippet"><code>int acertou = jogo-&gt;cartas[l1][c1] == jogo-&gt;cartas[l2][c2];
+if (acertou) {
+    jogo-&gt;pontos += pontosPorAcerto;
+    jogo-&gt;paresEncontrados++;
+} else {
+    jogo-&gt;pontos -= pontosPorErro;
+}</code></pre>
+<p><code>acertou</code> recebe <code>1</code> se os valores são iguais e <code>0</code> se não. Acerto soma
+             10 pontos e conta um par; erro tira 2. A pontuação pode ficar negativa.</p>
+</li>
+<li>
+<p class="step-title">Mostra o resultado e espera <span class="where">linhas 450–458</span></p>
+<pre class="snippet"><code>/* Mostra as duas cartas viradas antes de remover/esconder. */
+limparTela();
+exibirTabuleiro(jogo);
+if (acertou) {
+    printf("\nAcertou! +%d pontos.\n", pontosPorAcerto);
+} else {
+    printf("\nErrou! -%d pontos.\n", pontosPorErro);
+}
+pausar();</code></pre>
+<p>O tabuleiro é desenhado com as duas cartas abertas e o <code>pausar</code> espera o ENTER, para o
+             jogador ter tempo de memorizá-las.</p>
+</li>
+<li>
+<p class="step-title">Fecha ou remove as cartas <span class="where">linhas 460–462</span></p>
+<pre class="snippet"><code>int novoEstado = acertou ? cartaEncontrada : cartaOculta;
+jogo-&gt;estado[l1][c1] = novoEstado;
+jogo-&gt;estado[l2][c2] = novoEstado;</code></pre>
+<p>O operador <code>condição ? a : b</code> escolhe <code>a</code> se a condição for verdadeira e
+             <code>b</code> se for falsa. As duas cartas recebem o mesmo estado novo.</p>
+</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Estado</th><th>Na tela</th><th>Pode virar</th></tr></thead>
+<tbody>
+<tr><td><code>cartaOculta</code> (0)</td><td><code>??</code></td><td>virada, ao ser escolhida</td></tr>
+<tr><td><code>cartaVirada</code> (1)</td><td>o valor da carta</td><td>encontrada (acerto) ou oculta (erro ou cancelamento)</td></tr>
+<tr><td><code>cartaEncontrada</code> (2)</td><td>espaço vazio</td><td>não muda mais</td></tr>
+</tbody>
+</table></div>
+</div>
   <div class="diagram"><svg class="flow" viewBox="-93 -32 737 1587" width="737" height="1587" style="width:737px" role="img" aria-label="Fluxograma de jogarTurno()" xmlns="http://www.w3.org/2000/svg"><path class="e" d="M260.0 17.5 L260.0 60.5" marker-end="url(#arw)"/><path class="e" d="M260.0 99.5 L260.0 140.5" marker-end="url(#arw)"/><path class="e" d="M260.0 179.5 L260.0 220.5" marker-end="url(#arw)"/><path class="e" d="M260.0 259.5 L260.0 296.5" marker-end="url(#arw)"/><path class="e" d="M325.0 328.0 L500.0 328.0" marker-end="url(#arw)"/><path class="e" d="M260.0 359.5 L260.0 396.5" marker-end="url(#arw)"/><path class="e" d="M260.0 435.5 L260.0 476.5" marker-end="url(#arw)"/><path class="e" d="M260.0 515.5 L260.0 556.5" marker-end="url(#arw)"/><path class="e" d="M260.0 595.5 L260.0 636.5" marker-end="url(#arw)"/><path class="e" d="M260.0 675.5 L260.0 712.5" marker-end="url(#arw)"/><path class="e" d="M325.0 744.0 L462.0 744.0" marker-end="url(#arw)"/><path class="e" d="M546.0 772.0 L546.0 814.5" marker-end="url(#arw)"/><path class="e" d="M260.0 775.5 L260.0 812.5" marker-end="url(#arw)"/><path class="e" d="M260.0 851.5 L260.0 884.0" marker-end="url(#arw)"/><path class="e" d="M162.2 924.0 L0.0 924.0 L0.0 996.0" marker-end="url(#arw)"/><path class="e" d="M357.8 924.0 L520.0 924.0 L520.0 996.0" marker-end="url(#arw)"/><path class="e" d="M0.0 1052.0 L0.0 1112.0 L199.0 1112.0" marker-end="url(#arw)"/><path class="e" d="M520.0 1052.0 L520.0 1112.0 L321.0 1112.0" marker-end="url(#arw)"/><path class="e" d="M260.0 1131.5 L260.0 1172.5" marker-end="url(#arw)"/><path class="e" d="M260.0 1211.5 L260.0 1252.5" marker-end="url(#arw)"/><path class="e" d="M260.0 1291.5 L260.0 1332.5" marker-end="url(#arw)"/><path class="e" d="M260.0 1371.5 L260.0 1412.0" marker-end="url(#arw)"/><path class="e" d="M260.0 1468.0 L260.0 1506.5" marker-end="url(#arw)"/><g class="nd"><rect class="s s-entry" x="188.2" y="-17.5" width="143.6" height="35.0" rx="17.5"/><text class="t t-entry t-b" x="260.0" y="4.1">jogarTurno(jogo)</text></g><g class="nd"><rect class="s s-func" x="199.0" y="60.5" width="122.1" height="39.0" rx="3"/><line class="s-bar" x1="207.0" y1="60.5" x2="207.0" y2="99.5"/><line class="s-bar" x1="313.0" y1="60.5" x2="313.0" y2="99.5"/><text class="t t-func t-b" x="260.0" y="84.1">limparTela()</text></g><g class="nd"><rect class="s s-func" x="171.7" y="140.5" width="176.6" height="39.0" rx="3"/><line class="s-bar" x1="179.7" y1="140.5" x2="179.7" y2="179.5"/><line class="s-bar" x1="340.3" y1="140.5" x2="340.3" y2="179.5"/><text class="t t-func t-b" x="260.0" y="164.1">exibirTabuleiro(jogo)</text></g><g class="nd"><rect class="s s-func" x="108.2" y="220.5" width="303.7" height="39.0" rx="3"/><line class="s-bar" x1="116.2" y1="220.5" x2="116.2" y2="259.5"/><line class="s-bar" x1="403.8" y1="220.5" x2="403.8" y2="259.5"/><text class="t t-func t-b" x="260.0" y="244.1">escolherCarta(jogo, &quot;Primeira&quot;, &amp;l1, &amp;c1)</text></g><g class="nd"><polygon class="s s-dec" points="260.0,296.5 325.0,328.0 260.0,359.5 195.0,328.0"/><text class="t t-dec" x="260.0" y="332.1">escolheu?</text></g><g class="nd"><rect class="s s-ret" x="500.0" y="310.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="546.0" y="332.1">return</text></g><g class="nd"><rect class="s s-proc" x="176.0" y="396.5" width="168.0" height="39.0" rx="6"/><text class="t t-proc" x="260.0" y="420.1">estado[l1][c1] = virada</text></g><g class="nd"><rect class="s s-func" x="199.0" y="476.5" width="122.1" height="39.0" rx="3"/><line class="s-bar" x1="207.0" y1="476.5" x2="207.0" y2="515.5"/><line class="s-bar" x1="313.0" y1="476.5" x2="313.0" y2="515.5"/><text class="t t-func t-b" x="260.0" y="500.1">limparTela()</text></g><g class="nd"><rect class="s s-func" x="171.7" y="556.5" width="176.6" height="39.0" rx="3"/><line class="s-bar" x1="179.7" y1="556.5" x2="179.7" y2="595.5"/><line class="s-bar" x1="340.3" y1="556.5" x2="340.3" y2="595.5"/><text class="t t-func t-b" x="260.0" y="580.1">exibirTabuleiro(jogo)</text></g><g class="nd"><rect class="s s-func" x="107.2" y="636.5" width="305.6" height="39.0" rx="3"/><line class="s-bar" x1="115.2" y1="636.5" x2="115.2" y2="675.5"/><line class="s-bar" x1="404.8" y1="636.5" x2="404.8" y2="675.5"/><text class="t t-func t-b" x="260.0" y="660.1">escolherCarta(jogo, &quot;Segunda&quot;, &amp;l2, &amp;c2)</text></g><g class="nd"><polygon class="s s-dec" points="260.0,712.5 325.0,744.0 260.0,775.5 195.0,744.0"/><text class="t t-dec" x="260.0" y="748.1">escolheu?</text></g><g class="nd"><rect class="s s-proc" x="462.0" y="716.0" width="168.0" height="56.0" rx="6"/><text class="t t-proc" x="546.0" y="739.6">estado[l1][c1] = oculta</text><text class="t t-proc" x="546.0" y="756.6">desvira a primeira</text></g><g class="nd"><rect class="s s-ret" x="500.0" y="814.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="546.0" y="836.1">return</text></g><g class="nd"><rect class="s s-proc" x="176.0" y="812.5" width="168.0" height="39.0" rx="6"/><text class="t t-proc" x="260.0" y="836.1">estado[l2][c2] = virada</text></g><g class="nd"><polygon class="s s-dec" points="260.0,884.0 357.8,924.0 260.0,964.0 162.2,924.0"/><text class="t t-dec" x="260.0" y="919.6">as duas cartas</text><text class="t t-dec" x="260.0" y="936.6">são iguais?</text></g><g class="nd"><rect class="s s-proc" x="-78.8" y="996.0" width="157.6" height="56.0" rx="6"/><text class="t t-proc" x="0.0" y="1019.6">pontos += 10</text><text class="t t-proc" x="0.0" y="1036.6">paresEncontrados++</text></g><g class="nd"><rect class="s s-proc" x="434.6" y="996.0" width="170.8" height="56.0" rx="6"/><text class="t t-proc" x="520.0" y="1028.1">pontos -= 2</text></g><g class="nd"><rect class="s s-func" x="199.0" y="1092.5" width="122.1" height="39.0" rx="3"/><line class="s-bar" x1="207.0" y1="1092.5" x2="207.0" y2="1131.5"/><line class="s-bar" x1="313.0" y1="1092.5" x2="313.0" y2="1131.5"/><text class="t t-func t-b" x="260.0" y="1116.1">limparTela()</text></g><g class="nd"><rect class="s s-func" x="171.7" y="1172.5" width="176.6" height="39.0" rx="3"/><line class="s-bar" x1="179.7" y1="1172.5" x2="179.7" y2="1211.5"/><line class="s-bar" x1="340.3" y1="1172.5" x2="340.3" y2="1211.5"/><text class="t t-func t-b" x="260.0" y="1196.1">exibirTabuleiro(jogo)</text></g><g class="nd"><polygon class="s s-io" points="171.4,1252.5 360.6,1252.5 348.6,1291.5 159.4,1291.5"/><text class="t t-io" x="260.0" y="1276.1">printf: Acertou! ou Errou!</text></g><g class="nd"><rect class="s s-func" x="211.5" y="1332.5" width="97.0" height="39.0" rx="3"/><line class="s-bar" x1="219.5" y1="1332.5" x2="219.5" y2="1371.5"/><line class="s-bar" x1="300.5" y1="1332.5" x2="300.5" y2="1371.5"/><text class="t t-func t-b" x="260.0" y="1356.1">pausar()</text></g><g class="nd"><rect class="s s-proc" x="119.1" y="1412.0" width="281.9" height="56.0" rx="6"/><text class="t t-proc" x="260.0" y="1435.6">as duas cartas ficam encontrada (acerto)</text><text class="t t-proc" x="260.0" y="1452.6">ou voltam a oculta (erro)</text></g><g class="nd"><rect class="s s-ret" x="214.0" y="1506.5" width="92.0" height="35.0" rx="17.5"/><text class="t t-ret t-b" x="260.0" y="1528.1">return</text></g><rect class="lbg" x="368.5" y="309.0" width="88.0" height="16" rx="3"/><text class="t-lbl" x="412.5" y="321.0" text-anchor="middle">não: cancelou</text><rect class="lbg" x="264.0" y="369.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="269.0" y="382.0" text-anchor="start">sim</text><rect class="lbg" x="349.5" y="725.0" width="88.0" height="16" rx="3"/><text class="t-lbl" x="393.5" y="737.0" text-anchor="middle">não: cancelou</text><rect class="lbg" x="264.0" y="785.0" width="30.4" height="16" rx="3"/><text class="t-lbl" x="269.0" y="798.0" text-anchor="start">sim</text><rect class="lbg" x="41.3" y="905.0" width="79.6" height="16" rx="3"/><text class="t-lbl" x="81.1" y="917.0" text-anchor="middle">sim: acertou</text><rect class="lbg" x="405.9" y="905.0" width="65.9" height="16" rx="3"/><text class="t-lbl" x="438.9" y="917.0" text-anchor="middle">não: errou</text></svg></div>
 </article>
 
@@ -1168,6 +1490,87 @@ return 1;</code></pre>
     <div><dt>Chama</dt><dd><a class="chip" href="#fn-menuPrincipal"><code>menuPrincipal()</code><span class="ln">558</span></a><a class="chip" href="#fn-lerConfiguracao"><code>lerConfiguracao()</code><span class="ln">563</span></a><a class="chip" href="#fn-criarNovoJogo"><code>criarNovoJogo()</code><span class="ln">563, 580</span></a><a class="chip" href="#fn-pausar"><code>pausar()</code><span class="ln">565, 571, 582</span></a><a class="chip" href="#fn-carregarJogo"><code>carregarJogo()</code><span class="ln">568</span></a><a class="chip" href="#fn-jogarPartida"><code>jogarPartida()</code><span class="ln">575, 585</span></a><a class="chip" href="#fn-liberarJogo"><code>liberarJogo()</code><span class="ln">579, 588</span></a></dd></div>
     <div><dt>Biblioteca C</dt><dd><span class="chip lib"><code>srand</code><span class="ln">555</span></span><span class="chip lib"><code>time</code><span class="ln">555</span></span><span class="chip lib"><code>printf</code><span class="ln">564, 569, 581, 593</span></span><span class="chip lib"><code>remove</code><span class="ln">570</span></span></dd></div>
   </dl>
+  <div class="explain">
+<p>É onde o programa começa e termina. Tem dois laços, um dentro do outro: o de fora volta ao menu inicial e o de
+    dentro repete partidas enquanto o jogador pede para jogar novamente.</p>
+<h5>Passo a passo</h5>
+<ol class="steps">
+<li>
+<p class="step-title">Prepara o sorteio <span class="where">linha 555</span></p>
+<pre class="snippet"><code>srand((unsigned)time(NULL)); /* inicializa o sorteio uma única vez */</code></pre>
+<p>Usa o relógio como semente do <code>rand</code>, para o embaralhamento mudar a cada execução. É feito
+             uma única vez.</p>
+</li>
+<li>
+<p class="step-title">Mostra o menu <span class="where">linhas 557–559</span></p>
+<pre class="snippet"><code>while (1) {
+    int opcao = menuPrincipal();
+    if (opcao == 0) break;</code></pre>
+<p>O laço principal repete até um <code>break</code>. A opção <code>0</code> sai do jogo.</p>
+</li>
+<li>
+<p class="step-title">Opção 1: cria um jogo novo <span class="where">linhas 561–567</span></p>
+<pre class="snippet"><code>Jogo jogo;
+if (opcao == 1) {
+    if (!criarNovoJogo(&amp;jogo, lerConfiguracao())) {
+        printf("\nErro: memoria insuficiente para criar o jogo.\n");
+        pausar();
+        continue;
+    }</code></pre>
+<p><code>lerConfiguracao()</code> roda primeiro e o resultado é passado para
+             <code>criarNovoJogo</code>. Se faltar memória, <code>continue</code> volta ao menu.</p>
+</li>
+<li>
+<p class="step-title">Opção 2: carrega o jogo salvo <span class="where">linhas 568–573</span></p>
+<pre class="snippet"><code>} else if (!carregarJogo(&amp;jogo)) {
+    printf("\nO jogo salvo esta corrompido ou e invalido e foi descartado.\n");
+    remove(arquivoSave);
+    pausar();
+    continue;
+}</code></pre>
+<p>Este <code>else if</code> só é avaliado quando a opção não é 1. Se o carregamento falhar, o arquivo é
+             apagado e o programa volta ao menu.</p>
+</li>
+<li>
+<p class="step-title">Joga a partida <span class="where">linhas 575–576</span></p>
+<pre class="snippet"><code>int resultado = jogarPartida(&amp;jogo);
+while (resultado == fimJogarNovamente) {</code></pre>
+<p><code>jogarPartida</code> devolve o que o jogador quer fazer depois: voltar ao menu, sair ou jogar
+             novamente.</p>
+</li>
+<li>
+<p class="step-title">Joga novamente <span class="where">linhas 577–587</span></p>
+<pre class="snippet"><code>    /* Jogar novamente reaproveita a mesma configuração. */
+    Configuracao config = jogo.config;
+    liberarJogo(&amp;jogo);
+    if (!criarNovoJogo(&amp;jogo, config)) {
+        printf("\nErro: memoria insuficiente para criar o jogo.\n");
+        pausar();
+        resultado = fimVoltarMenu;
+    } else {
+        resultado = jogarPartida(&amp;jogo);
+    }
+}</code></pre>
+<p>A ordem importa: primeiro copia a configuração, depois libera o jogo antigo e então cria outro com o
+             mesmo tamanho. Sem o <code>liberarJogo</code>, cada nova partida deixaria memória presa. Se não for
+             possível criar, o resultado vira "voltar ao menu" e o laço termina.</p>
+</li>
+<li>
+<p class="step-title">Libera e decide se sai <span class="where">linhas 588–590</span></p>
+<pre class="snippet"><code>liberarJogo(&amp;jogo);
+
+if (resultado == fimSair) break;</code></pre>
+<p>Ao deixar a partida, a memória é liberada. Se o resultado for <code>fimSair</code>, o
+             <code>break</code> encerra o laço principal; caso contrário, o menu aparece de novo.</p>
+</li>
+<li>
+<p class="step-title">Encerra o programa <span class="where">linhas 593–594</span></p>
+<pre class="snippet"><code>printf("\nAte a proxima!\n");
+return 0;</code></pre>
+<p>Mostra a despedida e retorna <code>0</code>, que indica término sem erro.</p>
+</li>
+</ol>
+</div>
   <p class="note">O fluxograma de <code>main()</code> é o fluxo geral do programa. <a href="#fluxo-geral">Ver na seção 2</a>.</p>
 </article>
   </section>

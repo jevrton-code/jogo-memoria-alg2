@@ -132,16 +132,28 @@ gcc main_terminal.c -o main_terminal.exe
 ## Problemas comuns
 
 **"Não foi possível localizar o ponto de entrada do procedimento ... allegro_acodec-5.2.dll"**
-O Windows carregou um Allegro ou um `libstdc++-6.dll` de outra instalação, feito para outra biblioteca de C (MSVCRT em vez de UCRT). Confira se `C:\msys64\ucrt64\bin` está **acima** dessa outra instalação no PATH (passo 3). Depois feche e abra o terminal de novo.
+O Windows carregou um Allegro ou um `libstdc++-6.dll` de outra instalação, feito para outra biblioteca de C (MSVCRT em vez de UCRT).  
+> **MSVCRT** (Microsoft Visual C Runtime) e **UCRT** (Universal C Runtime) são diferentes implementações da biblioteca padrão de C no Windows; programas e DLLs precisam usar a mesma para funcionar corretamente.  
+> Saiba mais: [Documentação da Microsoft sobre UCRT](https://learn.microsoft.com/en-us/cpp/c-runtime-library/universal-crt-deployment)
+
+Confira se `C:\msys64\ucrt64\bin` está **acima** dessa outra instalação no PATH (veja como no passo 3).  
+Para conferir a ordem, rode `where.exe gcc` no PowerShell: o primeiro resultado deve ser `C:\msys64\ucrt64\bin\gcc.exe`.  
+Se estiver com problemas de DLL do Allegro, você também pode rodar `where.exe allegro-5.*.dll` para ver de onde o Windows está carregando as DLLs do Allegro — o ideal é que venham de `C:\msys64\ucrt64\bin`.  
+Depois feche e abra o terminal de novo.
 
 **`gcc` não é reconhecido como comando**
 O PATH não foi configurado, ou o terminal foi aberto antes da mudança. Refaça o passo 3 e abra um terminal novo.
 
+Lembre-se de fechar e abrir novamente todos os terminais (inclusive o terminal integrado do VS Code) após atualizar o PATH, pois as mudanças só têm efeito em novos terminais.
+Exemplo do erro no terminal:
+
 **`allegro5/allegro.h: No such file or directory`**
+Você está usando um gcc que não é o do MSYS2 UCRT64. Rode `where.exe gcc` e confira se o primeiro resultado é `C:\msys64\ucrt64\bin\gcc.exe`.  
+Se não for, repita os passos de configuração do PATH na seção 3 para corrigir.
 Você está usando um gcc que não é o do MSYS2 UCRT64. Rode `where.exe gcc` e confira se o primeiro resultado é `C:\msys64\ucrt64\bin\gcc.exe`.
 
 **O jogo fecha sozinho ao abrir a janela (segmentation fault)**
-No Windows, o Direct3D do Allegro trava nesse build. Por isso o `main_interface.c` já pede OpenGL (`al_set_new_display_flags(ALLEGRO_OPENGL)`) quando compila no Windows. Não remova esse trecho.
+No Windows, existe um bug conhecido no Allegro que faz o Direct3D travar nesse build. Por isso, o `main_interface.c` já força o uso do OpenGL com `al_set_new_display_flags(ALLEGRO_OPENGL)` quando compila no Windows. **Não remova esse trecho, pois sem ele o jogo pode fechar sozinho (crashar) ao abrir a janela no Windows.**
 
 **Vai rodar o `.exe` em outro computador sem MSYS2?**
-Copie para a mesma pasta do `.exe` as DLLs de que ele precisa. Para ver a lista, rode `ldd main_interface.exe` no terminal MSYS2 UCRT64 e copie as que vêm de `/ucrt64/bin`.
+Copie para a mesma pasta do `.exe` as DLLs de que ele precisa. Para ver a lista, abra o terminal **MSYS2 UCRT64** (não PowerShell ou CMD), rode `ldd main_interface.exe` e copie as DLLs que vêm de `/ucrt64/bin`.

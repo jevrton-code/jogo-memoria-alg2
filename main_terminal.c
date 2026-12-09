@@ -2,14 +2,20 @@
  * JOGO DA MEMÓRIA - Trabalho Prático de Algoritmos II (UTFPR - Dois Vizinhos)
  *
  * Organização do código:
+ *      DEFINIÇÃO DE VARIÁVEIS/STRUCTS / UTILIDADES e ALOCAÇÃO DE MEMÓRIA - La
  *   1. Valores fixos do jogo e registros (structs)
  *   2. Utilidades de tela e de entrada segura do teclado
  *   3. Alocação e liberação das matrizes dinâmicas
+ *
+ *      SALVAMENTO/CARREGAMENTO e EXIBIÇÃO - Je
  *   4. Criação de um novo jogo (distribuição e embaralhamento das cartas)
  *   5. Salvar e carregar o jogo (arquivo binário)
  *   6. Exibição do tabuleiro
+ *
+ *      GAMELOOP - Lu
  *   7. Lógica da partida (turnos, pontuação e fim de jogo)
  *   8. Menus e função main
+ *   9. Apresentação
  */
 
 #include <stdio.h>
